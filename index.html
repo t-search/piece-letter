@@ -33,7 +33,11 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 .big{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:26px 20px;text-align:center;box-shadow:0 2px 10px rgba(60,50,40,.05)}
 .big .ja{display:block;font-family:var(--mincho);font-size:24px;letter-spacing:.3em}
 .big .en{display:block;color:var(--gold);font-size:12px;letter-spacing:.25em;margin-top:6px}
-.ver{text-align:center;color:var(--sub);font-size:12px;margin-top:40px}
+.ver{text-align:center;color:var(--sub);font-size:12px;margin-top:28px}
+.backup{margin-top:36px;text-align:center}
+.backup .row{display:flex;gap:10px;justify-content:center}
+.backup button{border:1px solid var(--line);background:var(--paper);border-radius:20px;padding:9px 18px;font-size:14px}
+.backup .note{margin-top:8px}
 
 /* 上のバー */
 .bar{display:flex;align-items:center;gap:10px;margin-bottom:16px;min-height:40px}
@@ -111,10 +115,18 @@ textarea{resize:vertical;line-height:1.7}
     <div class="rule"></div>
   </header>
   <div class="menu">
-    <button class="big" id="goPlay"><span class="ja">あそぶ</span><span class="en">PLAY</span></button>
     <button class="big" id="goMake"><span class="ja">つくる</span><span class="en">MAKE</span></button>
+    <button class="big" id="goPlay"><span class="ja">あそぶ</span><span class="en">PLAY</span></button>
   </div>
-  <p class="ver">ver 2026.12.07b</p>
+  <div class="backup">
+    <div class="row">
+      <button id="backupBtn">データを保存</button>
+      <button id="restoreBtn">データを復元</button>
+    </div>
+    <input type="file" id="restoreIn" accept=".json,application/json" hidden>
+    <p class="note">作ったパズルをファイルに残せます。機種変更のときなどに使ってください</p>
+  </div>
+  <p class="ver">ver 2026.12.07d</p>
 </section>
 
 <!-- つくる -->
@@ -149,7 +161,7 @@ textarea{resize:vertical;line-height:1.7}
   </div>
 
   <div class="field">
-    <label class="lbl" for="msgIn">メッセージ</label>
+    <label class="lbl" for="msgIn">メッセージ（任意）</label>
     <textarea id="msgIn" rows="4" maxlength="200"></textarea>
     <p class="note">パズルが完成したときに表示されます</p>
   </div>
@@ -256,7 +268,7 @@ function resetMake() {
   document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.n === '3'));
   check();
 }
-function check() { $('makeBtn').disabled = !(srcData && $('msgIn').value.trim()); }
+function check() { $('makeBtn').disabled = !srcData; }
 $('msgIn').oninput = check;
 
 document.querySelectorAll('#seg button').forEach(b => b.onclick = () => {
@@ -491,6 +503,7 @@ function showCard() {
   $('cardImg').src = p.img;
   $('cardTo').textContent = p.to ? p.to + 'へ' : '';
   $('cardMsg').textContent = p.msg;
+  $('cardMsg').style.display = p.msg ? '' : 'none';
   $('cardFrom').textContent = p.from ? p.from + ' より' : '';
   $('cardTo').style.display = p.to ? '' : 'none';
   $('cardFrom').style.display = p.from ? '' : 'none';
@@ -534,7 +547,7 @@ function makeCard(p, im) {
   const ih = Math.round(iw * im.naturalHeight / im.naturalWidth);
   const m = document.createElement('canvas').getContext('2d');
   m.font = `40px ${SERIF}`;
-  const lines = wrap(m, p.msg, iw - 40);
+  const lines = p.msg ? wrap(m, p.msg, iw - 40) : [];
   const textH = (p.to ? 84 : 0) + lines.length * 66 + (p.from ? 96 : 0);
   const H = pad + ih + 100 + textH + 130;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -574,6 +587,43 @@ async function saveImg(kind) {
 }
 $('savePhoto').onclick = () => saveImg('photo');
 $('saveCard').onclick = () => saveImg('card');
+
+/* ===== 保存・復元 ===== */
+function today() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+$('backupBtn').onclick = async () => {
+  const all = await DB.all();
+  if (!all.length) { alert('保存するパズルがまだありません'); return; }
+  const data = { app: 'PieceLetter', version: 1, saved: Date.now(), puzzles: all };
+  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+  const name = `piece-letter-${today()}.json`;
+  const file = new File([blob], name, { type: 'application/json' });
+  const touch = window.matchMedia('(pointer:coarse)').matches;
+  if (touch && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+$('restoreBtn').onclick = () => { $('restoreIn').value = ''; $('restoreIn').click(); };
+$('restoreIn').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (data.app !== 'PieceLetter' || !Array.isArray(data.puzzles)) throw new Error('bad');
+    const have = new Set((await DB.all()).map(p => p.id));
+    let added = 0;
+    for (const p of data.puzzles) {
+      if (!p || !p.id || !p.img || have.has(p.id)) continue;
+      await DB.put(p); added++;
+    }
+    alert(added ? `${added} 件のパズルを復元しました` : '新しく復元するパズルはありませんでした（すでに入っています）');
+  } catch (err) {
+    alert('このファイルは読み込めませんでした。Piece Letter で保存したファイルを選んでください');
+  }
+};
 
 DB.open();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
