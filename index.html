@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Piece Letter</title>
 <meta name="theme-color" content="#f5f1ea">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Piece Letter">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{
   --bg:#f5f1ea; --paper:#fffdf9; --ink:#2e2a26; --sub:#7a7268; --line:#e3dcd0;
@@ -109,7 +114,7 @@ textarea{resize:vertical;line-height:1.7}
     <button class="big" id="goPlay"><span class="ja">あそぶ</span><span class="en">PLAY</span></button>
     <button class="big" id="goMake"><span class="ja">つくる</span><span class="en">MAKE</span></button>
   </div>
-  <p class="ver">ver 2026.12.07</p>
+  <p class="ver">ver 2026.12.07b</p>
 </section>
 
 <!-- つくる -->
@@ -571,6 +576,7 @@ $('savePhoto').onclick = () => saveImg('photo');
 $('saveCard').onclick = () => saveImg('card');
 
 DB.open();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 </script>
 </body>
 </html>
