@@ -85,6 +85,9 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 .note{font-size:12px;color:var(--sub);margin-top:6px}
 input[type=text],textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:16px;font-family:var(--mincho);color:var(--ink)}
 textarea{resize:vertical;line-height:1.7}
+.suf{display:flex;align-items:center;gap:10px}
+.suf input{flex:1}
+.suf span{font-family:var(--mincho);font-size:17px;min-width:2.2em}
 .primary{display:block;width:100%;padding:16px;border-radius:12px;background:var(--accent);color:#fff;font-size:17px;letter-spacing:.15em;font-family:var(--mincho)}
 .primary:disabled{opacity:.35}
 
@@ -154,7 +157,7 @@ textarea{resize:vertical;line-height:1.7}
     <p class="note">作ったパズルをファイルに残せます。機種変更のときなどに使ってください</p>
   </div>
   <p class="a2hs" id="a2hs">ホーム画面に追加すると、いつでも遊べます<br>（共有ボタン →「ホーム画面に追加」）</p>
-  <p class="ver">ver 2026.12.08f</p>
+  <p class="ver">ver 2026.12.09</p>
 </section>
 
 <!-- つくる -->
@@ -207,13 +210,11 @@ textarea{resize:vertical;line-height:1.7}
   <div id="sendStep1">
     <div class="field">
       <label class="lbl" for="sFrom">だれから（任意）</label>
-      <input id="sFrom" type="text" maxlength="30">
-      <p class="note">「より」は自動で付きます</p>
+      <div class="suf"><input id="sFrom" type="text" maxlength="30"><span>より</span></div>
     </div>
     <div class="field">
       <label class="lbl" for="sTo">だれへ（任意）</label>
-      <input id="sTo" type="text" maxlength="30">
-      <p class="note">「へ」は自動で付きます</p>
+      <div class="suf"><input id="sTo" type="text" maxlength="30"><span>へ</span></div>
     </div>
     <div class="field">
       <label class="lbl" for="sMsg">メッセージ（任意）</label>
@@ -386,7 +387,7 @@ $('makeBtn').onclick = async () => {
     to: '', msg: '', from: ''
   };
   await DB.put(p);
-  startGame(p);
+  startGame(p, 'home');
 };
 
 /* ===== あそぶ（一覧） ===== */
@@ -401,7 +402,7 @@ async function renderList() {
     row.querySelector('img').src = p.img;
     row.querySelector('.t').textContent = p.received ? (p.from ? p.from + ' より' : '届いたパズル') : (p.to ? p.to + 'へ' : 'パズル');
     row.querySelector('.s').textContent = `${p.n * p.n} ピース・${fmt(p.created)}${p.received ? '・届いたパズル' : ''}`;
-    row.querySelector('img').onclick = row.querySelector('.info').onclick = () => startGame(p);
+    row.querySelector('img').onclick = row.querySelector('.info').onclick = () => startGame(p, 'list');
     const d = row.querySelector('.del');
     d.onclick = async () => {
       if (!d.classList.contains('sure')) {
@@ -418,7 +419,9 @@ async function renderList() {
 /* ===== ゲーム ===== */
 let G = null;
 
-function startGame(p) {
+let BACK_TO = 'list'; // ゲームの「戻る」で戻る画面
+function startGame(p, from) {
+  BACK_TO = from || 'list';
   go('game');
   $('gameTitle').textContent = p.to ? p.to + 'へ' : 'パズル';
   $('hintBtn').classList.remove('on');
@@ -426,7 +429,10 @@ function startGame(p) {
   im.onload = () => build(p, im);
   im.src = p.img;
 }
-$('gameBack').onclick = () => go('list');
+$('gameBack').onclick = () => {
+  if (BACK_TO === 'home') { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+  go(BACK_TO);
+};
 
 // ピースのふち（凸凹）を描く
 function edge(path, ax, ay, bx, by, s, size) {
@@ -815,11 +821,11 @@ async function receive(id) {
   if (!have) await DB.put(p);
   $('recvTitle').textContent = p.from ? p.from + ' から\nパズルの手紙が届きました' : 'パズルの手紙が届きました';
   $('recvTitle').style.whiteSpace = 'pre-wrap';
-  $('recvSub').textContent = `${p.n * p.n} ピースのパズルです。\n完成させると、メッセージが読めます`;
+  $('recvSub').textContent = `${p.n * p.n} ピースのパズルです。\n` + (p.msg ? '完成させると、メッセージが読めます' : '完成させてみてください');
   $('recvSub').style.whiteSpace = 'pre-wrap';
   $('recvImg').src = p.img; $('recvImg').style.display = 'block';
   $('recvBtn').textContent = '開ける'; $('recvBtn').style.display = 'block';
-  $('recvBtn').onclick = () => startGame(p);
+  $('recvBtn').onclick = () => startGame(p, 'home');
 }
 function leaveGift() {
   try { history.replaceState(null, '', location.pathname); } catch (e) {}

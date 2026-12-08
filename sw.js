@@ -1,6 +1,6 @@
 // Piece Letter service worker
 // 公開するたびに VERSION を上げる
-const VERSION = 'pl-2026.12.08f';
+const VERSION = 'pl-2026.12.09';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
