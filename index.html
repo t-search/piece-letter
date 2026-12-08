@@ -34,6 +34,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 .big .ja{display:block;font-family:var(--mincho);font-size:24px;letter-spacing:.3em}
 .big .en{display:block;color:var(--gold);font-size:12px;letter-spacing:.25em;margin-top:6px}
 .ver{text-align:center;color:var(--sub);font-size:12px;margin-top:28px}
+.a2hs{display:none;text-align:center;font-size:12px;color:var(--accent);margin-top:22px;line-height:1.8}
 .backup{margin-top:36px;text-align:center}
 .backup .row{display:flex;gap:10px;justify-content:center}
 .backup button{border:1px solid var(--line);background:var(--paper);border-radius:20px;padding:9px 18px;font-size:14px}
@@ -145,7 +146,8 @@ textarea{resize:vertical;line-height:1.7}
     <input type="file" id="restoreIn" accept=".json,application/json" hidden>
     <p class="note">作ったパズルをファイルに残せます。機種変更のときなどに使ってください</p>
   </div>
-  <p class="ver">ver 2026.12.08c</p>
+  <p class="a2hs" id="a2hs">ホーム画面に追加すると、いつでも遊べます<br>（共有ボタン →「ホーム画面に追加」）</p>
+  <p class="ver">ver 2026.12.08d</p>
 </section>
 
 <!-- つくる -->
@@ -709,7 +711,8 @@ async function renderSendList() {
     box.appendChild(row);
   });
 }
-function giftUrl(id) { return location.origin + location.pathname + '#g=' + id; }
+// openExternalBrowser=1：LINE で開いたとき、LINE 内ではなく Safari などで開く（LINE 公式の仕組み）
+function giftUrl(id) { return location.origin + location.pathname + '?openExternalBrowser=1#g=' + id; }
 function openSend(p) {
   SP = p;
   $('sendImg').src = p.img;
@@ -815,6 +818,14 @@ $('cardMake').onclick = () => {
   try { history.replaceState(null, '', location.pathname); } catch (e) {}
   resetMake(); go('make');
 };
+
+// ホーム画面から開いていない、スマホの Safari などのときだけ案内を出す
+(function () {
+  const standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  const inLine = / Line\//i.test(navigator.userAgent);
+  const touch = window.matchMedia('(pointer:coarse)').matches;
+  if (!standalone && !inLine && touch) $('a2hs').style.display = 'block';
+})();
 
 (async () => {
   await DB.open();
