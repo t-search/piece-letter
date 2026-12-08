@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Piece Letter</title>
 <meta name="theme-color" content="#f5f1ea">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Piece Letter">
+<meta property="og:title" content="Piece Letter｜パズルのプレゼント">
+<meta property="og:description" content="写真のジグソーパズルで贈る手紙。完成するとメッセージが読めます">
+<meta property="og:image" content="https://t-search.github.io/piece-letter/icon-512.png">
+<meta property="og:url" content="https://t-search.github.io/piece-letter/">
+<meta name="description" content="写真のジグソーパズルで贈る手紙。完成するとメッセージが読めます">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -147,7 +154,7 @@ textarea{resize:vertical;line-height:1.7}
     <p class="note">作ったパズルをファイルに残せます。機種変更のときなどに使ってください</p>
   </div>
   <p class="a2hs" id="a2hs">ホーム画面に追加すると、いつでも遊べます<br>（共有ボタン →「ホーム画面に追加」）</p>
-  <p class="ver">ver 2026.12.08d</p>
+  <p class="ver">ver 2026.12.08f</p>
 </section>
 
 <!-- つくる -->
@@ -175,24 +182,6 @@ textarea{resize:vertical;line-height:1.7}
     <p class="note">4・9 は小さなお子さん向け、36 以上は大人向けです</p>
   </div>
 
-  <div class="field">
-    <label class="lbl" for="toIn">だれへ（任意）</label>
-    <input id="toIn" type="text" maxlength="30">
-    <p class="note">「へ」は自動で付きます</p>
-  </div>
-
-  <div class="field">
-    <label class="lbl" for="msgIn">メッセージ（任意）</label>
-    <textarea id="msgIn" rows="4" maxlength="200"></textarea>
-    <p class="note">パズルが完成したときに表示されます</p>
-  </div>
-
-  <div class="field">
-    <label class="lbl" for="fromIn">差出人（任意）</label>
-    <input id="fromIn" type="text" maxlength="30">
-    <p class="note">「より」は自動で付きます</p>
-  </div>
-
   <button class="primary" id="makeBtn" disabled>パズルをつくる</button>
 </section>
 
@@ -216,6 +205,21 @@ textarea{resize:vertical;line-height:1.7}
   <div class="bar"><button class="back" id="sendBack">← 戻る</button><h2>おくる</h2></div>
   <div class="sendHead"><img id="sendImg" alt=""><div><p class="t" id="sendTo"></p><p class="s" id="sendInfo"></p></div></div>
   <div id="sendStep1">
+    <div class="field">
+      <label class="lbl" for="sFrom">だれから（任意）</label>
+      <input id="sFrom" type="text" maxlength="30">
+      <p class="note">「より」は自動で付きます</p>
+    </div>
+    <div class="field">
+      <label class="lbl" for="sTo">だれへ（任意）</label>
+      <input id="sTo" type="text" maxlength="30">
+      <p class="note">「へ」は自動で付きます</p>
+    </div>
+    <div class="field">
+      <label class="lbl" for="sMsg">メッセージ（任意）</label>
+      <textarea id="sMsg" rows="4" maxlength="200"></textarea>
+      <p class="note">パズルが完成したときに表示されます</p>
+    </div>
     <button class="primary" id="sendBtn">贈るリンクをつくる</button>
     <ul class="notes">
       <li>リンクを開くだけで、アプリがなくても遊べます</li>
@@ -227,10 +231,13 @@ textarea{resize:vertical;line-height:1.7}
   <div id="sendStep2" style="display:none">
     <div class="linkBox">
       <p id="sendDone" style="font-family:var(--mincho)"></p>
-      <p class="url" id="sendUrl"></p>
-      <div class="row"><button class="main" id="shareBtn">送る（LINEなど）</button><button id="copyBtn">リンクをコピー</button></div>
+      <label class="lbl" for="shareText" style="margin-top:12px">送る文（書き直せます）</label>
+      <textarea id="shareText" rows="3" maxlength="200"></textarea>
+      <p class="note">リンクは、この文のあとに自動で付きます</p>
+      <div class="row" style="margin-top:12px"><button class="main" id="shareBtn">送る（LINEなど）</button><button id="copyBtn">文とリンクをコピー</button></div>
       <p class="msgline" id="copyMsg"></p>
     </div>
+    <button class="close" id="againBtn" style="margin-top:14px">別の人にも贈る</button>
   </div>
   <p class="msgline" id="sendErr"></p>
 </section>
@@ -328,12 +335,10 @@ function resetMake() {
   srcData = null; gridN = 3;
   $('fileIn').value = ''; $('photoPrev').removeAttribute('src');
   $('photoBox').classList.remove('has');
-  $('toIn').value = ''; $('msgIn').value = ''; $('fromIn').value = '';
   document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.n === '3'));
   check();
 }
 function check() { $('makeBtn').disabled = !srcData; }
-$('msgIn').oninput = check;
 
 document.querySelectorAll('#seg button').forEach(b => b.onclick = () => {
   gridN = +b.dataset.n;
@@ -378,7 +383,7 @@ $('fileIn').onchange = async e => {
 $('makeBtn').onclick = async () => {
   const p = {
     id: Date.now().toString(36), created: Date.now(), n: gridN, img: srcData,
-    to: $('toIn').value.trim(), msg: $('msgIn').value.trim(), from: $('fromIn').value.trim()
+    to: '', msg: '', from: ''
   };
   await DB.put(p);
   startGame(p);
@@ -705,72 +710,79 @@ async function renderSendList() {
     row.innerHTML = `<img alt=""><div class="info"><p class="t"></p><p class="s"></p></div>`;
     row.querySelector('img').src = p.img;
     row.querySelector('.t').textContent = p.to ? p.to + 'へ' : 'パズル';
-    const sent = p.sent && p.sent.expires > Date.now();
-    row.querySelector('.s').textContent = `${p.n * p.n} ピース・${fmt(p.created)}${sent ? '・リンクあり' : ''}`;
+    row.querySelector('.s').textContent = `${p.n * p.n} ピース・${fmt(p.created)}`;
     row.onclick = () => openSend(p);
     box.appendChild(row);
   });
 }
 // openExternalBrowser=1：LINE で開いたとき、LINE 内ではなく Safari などで開く（LINE 公式の仕組み）
 function giftUrl(id) { return location.origin + location.pathname + '?openExternalBrowser=1#g=' + id; }
+let CUR = null; // いま作ったリンク
 function openSend(p) {
-  SP = p;
+  SP = p; CUR = null;
   $('sendImg').src = p.img;
-  $('sendTo').textContent = p.to ? p.to + 'へ' : 'パズル';
-  $('sendInfo').textContent = `${p.n * p.n} ピース` + (p.msg ? '\n' + p.msg : '');
-  $('sendErr').textContent = ''; $('copyMsg').textContent = '';
-  if (p.sent && p.sent.expires > Date.now() + 60 * 60 * 1000) showLink(p, false);
-  else { $('sendStep1').style.display = ''; $('sendStep2').style.display = 'none'; $('sendBtn').disabled = false; }
+  $('sendTo').textContent = 'パズル';
+  $('sendInfo').textContent = `${p.n * p.n} ピース・${fmt(p.created)}`;
+  let lastFrom = ''; try { lastFrom = localStorage.getItem('pl_from') || ''; } catch (e) {}
+  $('sFrom').value = lastFrom || p.from || '';
+  $('sTo').value = p.to || '';
+  $('sMsg').value = p.msg || '';
+  step1();
   go('sendOne');
 }
+function step1() {
+  $('sendErr').textContent = ''; $('copyMsg').textContent = '';
+  $('sendStep1').style.display = ''; $('sendStep2').style.display = 'none'; $('sendBtn').disabled = false;
+}
+$('againBtn').onclick = () => { CUR = null; $('sTo').value = ''; $('sMsg').value = ''; step1(); window.scrollTo(0, 0); };
 $('sendBack').onclick = () => { go('sendList'); renderSendList(); };
-function showLink(p, fresh) {
-  const d = new Date(p.sent.expires);
-  $('sendDone').textContent = (fresh ? 'リンクができました。' : 'このパズルのリンクはもうできています。') + `\n${d.getMonth() + 1}月${d.getDate()}日まで開けます。`;
+function showLink() {
+  const d = new Date(CUR.expires);
+  $('sendDone').textContent = (CUR.to ? CUR.to + 'へのリンクができました。' : 'リンクができました。') + `\n${d.getMonth() + 1}月${d.getDate()}日まで開けます。`;
   $('sendDone').style.whiteSpace = 'pre-wrap';
-  $('sendUrl').textContent = giftUrl(p.sent.id);
+  $('shareText').value = (CUR.from ? CUR.from + 'さんからの' : '') + 'パズルのプレゼントです。リンクを開いて遊んでください';
   $('sendStep1').style.display = 'none'; $('sendStep2').style.display = '';
 }
 function todayKey() { return 'pl_sent_' + today(); }
 $('sendBtn').onclick = async () => {
   const p = SP; if (!p) return;
+  const from = $('sFrom').value.trim(), to = $('sTo').value.trim(), msg = $('sMsg').value.trim();
   let cnt = 0; try { cnt = +localStorage.getItem(todayKey()) || 0; } catch (e) {}
   if (cnt >= DAY_LIMIT) { $('sendErr').textContent = '今日はここまでです。また明日贈ってください'; return; }
   $('sendBtn').disabled = true; $('sendErr').textContent = 'リンクをつくっています…';
   try {
     const r = await fetch(WORKER + '/gift', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ img: p.img, n: p.n, to: p.to, msg: p.msg, from: p.from })
+      body: JSON.stringify({ img: p.img, n: p.n, to, msg, from })
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.id) {
       $('sendErr').textContent = j.error === 'full' ? 'ただいま混み合っています。時間をおいてもう一度お試しください' : 'リンクをつくれませんでした。もう一度お試しください';
       $('sendBtn').disabled = false; return;
     }
-    p.sent = { id: j.id, expires: j.expires };
-    await DB.put(p);
-    try { localStorage.setItem(todayKey(), String(cnt + 1)); } catch (e) {}
+    CUR = { id: j.id, expires: j.expires, from, to };
+    try { localStorage.setItem(todayKey(), String(cnt + 1)); if (from) localStorage.setItem('pl_from', from); } catch (e) {}
     $('sendErr').textContent = '';
-    showLink(p, true);
+    showLink();
   } catch (e) {
     $('sendErr').textContent = '通信できませんでした。電波のよいところでもう一度お試しください';
     $('sendBtn').disabled = false;
   }
 };
 $('shareBtn').onclick = async () => {
-  const p = SP; if (!p || !p.sent) return;
-  const url = giftUrl(p.sent.id);
-  const text = (p.from ? p.from + 'から' : '') + 'パズルの手紙が届いています。開いて遊んでみてください';
+  if (!CUR) return;
+  const all = shareAll();
   if (navigator.share) {
-    try { await navigator.share({ title: 'Piece Letter', text, url }); return; }
+    try { await navigator.share({ text: all }); return; }
     catch (e) { if (e.name === 'AbortError') return; }
   }
-  copyLink(url);
+  copyLink(all);
 };
-$('copyBtn').onclick = () => { if (SP && SP.sent) copyLink(giftUrl(SP.sent.id)); };
+function shareAll() { const t = $('shareText').value.trim(); return (t ? t + '\n' : '') + giftUrl(CUR.id); }
+$('copyBtn').onclick = () => { if (CUR) copyLink(shareAll()); };
 async function copyLink(url) {
-  try { await navigator.clipboard.writeText(url); $('copyMsg').textContent = 'リンクをコピーしました。LINE などに貼り付けて送ってください'; }
-  catch (e) { $('copyMsg').textContent = 'コピーできませんでした。上のリンクを長押ししてコピーしてください'; }
+  try { await navigator.clipboard.writeText(url); $('copyMsg').textContent = '文とリンクをコピーしました。LINE などに貼り付けて送ってください'; }
+  catch (e) { $('copyMsg').textContent = 'コピーできませんでした。もう一度お試しください'; }
 }
 
 /* ===== 受け取る ===== */
