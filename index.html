@@ -13,7 +13,7 @@
 <style>
 :root{
   --bg:#f5f1ea; --paper:#fffdf9; --ink:#2e2a26; --sub:#7a7268; --line:#e3dcd0;
-  --accent:#5b6e5a; --gold:#b08d57;
+  --accent:#a73c31; --gold:#a73c31;
   --mincho:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif;
   --gothic:"Hiragino Sans","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;
 }
@@ -26,7 +26,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 
 /* ホーム */
 .brand{text-align:center;margin:56px 0 44px}
-.brand h1{font-family:var(--mincho);font-weight:normal;font-size:40px;letter-spacing:.06em}
+.brand h1{font-family:var(--mincho);font-weight:normal;font-size:40px;letter-spacing:.06em;color:var(--accent)}
 .brand p{font-family:var(--mincho);color:var(--sub);margin-top:10px;letter-spacing:.2em;font-size:15px}
 .brand .rule{width:40px;height:1px;background:var(--gold);margin:18px auto 0}
 .menu{display:flex;flex-direction:column;gap:16px}
@@ -126,7 +126,7 @@ textarea{resize:vertical;line-height:1.7}
     <input type="file" id="restoreIn" accept=".json,application/json" hidden>
     <p class="note">作ったパズルをファイルに残せます。機種変更のときなどに使ってください</p>
   </div>
-  <p class="ver">ver 2026.12.07e</p>
+  <p class="ver">ver 2026.12.08</p>
 </section>
 
 <!-- つくる -->
@@ -561,7 +561,7 @@ function makeCard(p, im) {
   c.font = `40px ${SERIF}`; c.textAlign = 'left';
   lines.forEach(l => { c.fillText(l, pad + 20, y); y += 66; });
   if (p.from) { y += 30; c.font = `40px ${SERIF}`; c.textAlign = 'right'; c.fillText(p.from + ' より', W - pad - 20, y); }
-  c.font = `26px ${SERIF}`; c.fillStyle = '#b08d57'; c.textAlign = 'center';
+  c.font = `26px ${SERIF}`; c.fillStyle = '#a73c31'; c.textAlign = 'center';
   c.fillText('Piece Letter', W / 2, H - 64);
   return cv;
 }
