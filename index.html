@@ -41,6 +41,10 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 .big .ja{display:block;font-family:var(--mincho);font-size:24px;letter-spacing:.3em}
 .big .en{display:block;color:var(--gold);font-size:12px;letter-spacing:.25em;margin-top:6px}
 .ver{text-align:center;color:var(--sub);font-size:12px;margin-top:28px}
+.brandLogo{text-decoration:none;background:#fff;border:1px solid var(--line);box-shadow:rgba(0,0,0,.12) 0 1px 3px;border-radius:12px;display:block;width:fit-content;margin:40px auto 8px;padding:5.85px 16px 6.85px;font-family:Arial,Helvetica,sans-serif;font-weight:700;line-height:1;-webkit-tap-highlight-color:transparent}
+.brandLogo .blRow{display:flex;align-items:baseline;justify-content:center;line-height:.82;border-bottom:1px solid #8a8a8a}
+.brandLogo .blT{font-size:23.5px;color:#aa003e;margin-right:4px}
+.brandLogo .blS{font-size:13.5px;letter-spacing:.3em;margin-right:-.3em;color:#2d2d2b}
 .a2hs{display:none;text-align:center;font-size:12px;color:var(--accent);margin-top:22px;line-height:1.8}
 .backup{margin-top:36px;text-align:center}
 .backup .row{display:flex;gap:10px;justify-content:center}
@@ -156,8 +160,9 @@ textarea{resize:vertical;line-height:1.7}
     <input type="file" id="restoreIn" accept=".json,application/json" hidden>
     <p class="note">作ったパズルをファイルに残せます。機種変更のときなどに使ってください</p>
   </div>
-  <p class="a2hs" id="a2hs">ホーム画面に追加すると、いつでも遊べます<br>（共有ボタン →「ホーム画面に追加」）</p>
-  <p class="ver">ver 2026.12.09</p>
+  <p class="a2hs" id="a2hs">ホーム画面に追加すると、いつでも遊べます<br>（共有ボタン → ホーム画面に追加）</p>
+  <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
+  <p class="ver" style="margin-top:10px">ver 2026.12.09b</p>
 </section>
 
 <!-- つくる -->
