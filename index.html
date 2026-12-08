@@ -126,7 +126,7 @@ textarea{resize:vertical;line-height:1.7}
     <input type="file" id="restoreIn" accept=".json,application/json" hidden>
     <p class="note">作ったパズルをファイルに残せます。機種変更のときなどに使ってください</p>
   </div>
-  <p class="ver">ver 2026.12.08</p>
+  <p class="ver">ver 2026.12.08b</p>
 </section>
 
 <!-- つくる -->
@@ -626,7 +626,7 @@ $('restoreIn').onchange = async e => {
 };
 
 DB.open();
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
 </script>
 </body>
 </html>
