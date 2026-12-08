@@ -39,6 +39,24 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 .backup button{border:1px solid var(--line);background:var(--paper);border-radius:20px;padding:9px 18px;font-size:14px}
 .backup .note{margin-top:8px}
 
+/* おくる・受け取る */
+.sendHead{display:flex;gap:14px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:18px}
+.sendHead img{width:88px;height:88px;object-fit:cover;border-radius:8px}
+.sendHead .t{font-family:var(--mincho);font-size:18px}
+.sendHead .s{font-size:12px;color:var(--sub);margin-top:6px;line-height:1.6;white-space:pre-wrap;word-break:break-all}
+.notes{font-size:12px;color:var(--sub);line-height:1.8;margin:14px 0 20px;padding-left:1.2em}
+.linkBox{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:6px}
+.linkBox .url{font-size:13px;word-break:break-all;color:var(--ink);background:var(--bg);padding:10px;border-radius:8px;margin:10px 0}
+.linkBox .row{display:flex;gap:8px}
+.linkBox .row button{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:14px}
+.linkBox .row button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
+.msgline{font-size:13px;color:var(--sub);margin-top:10px;text-align:center}
+.recvBox{text-align:center;margin-top:60px}
+.recvBox .big1{font-family:var(--mincho);font-size:22px;line-height:1.7}
+.recvBox .sub1{color:var(--sub);font-size:14px;margin-top:12px;line-height:1.8}
+.recvBox img{width:160px;height:160px;object-fit:cover;border-radius:10px;margin:26px auto 0;display:block;filter:blur(14px) saturate(.8);opacity:.85}
+.recvBox .primary{margin-top:30px}
+
 /* 上のバー */
 .bar{display:flex;align-items:center;gap:10px;margin-bottom:16px;min-height:40px}
 .bar h2{flex:1;font-family:var(--mincho);font-weight:normal;font-size:20px;letter-spacing:.1em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -117,6 +135,7 @@ textarea{resize:vertical;line-height:1.7}
   <div class="menu">
     <button class="big" id="goMake"><span class="ja">つくる</span><span class="en">MAKE</span></button>
     <button class="big" id="goPlay"><span class="ja">あそぶ</span><span class="en">PLAY</span></button>
+    <button class="big" id="goSend"><span class="ja">おくる</span><span class="en">SEND</span></button>
   </div>
   <div class="backup">
     <div class="row">
@@ -126,7 +145,7 @@ textarea{resize:vertical;line-height:1.7}
     <input type="file" id="restoreIn" accept=".json,application/json" hidden>
     <p class="note">作ったパズルをファイルに残せます。機種変更のときなどに使ってください</p>
   </div>
-  <p class="ver">ver 2026.12.08b</p>
+  <p class="ver">ver 2026.12.08c</p>
 </section>
 
 <!-- つくる -->
@@ -182,6 +201,48 @@ textarea{resize:vertical;line-height:1.7}
   <p class="empty" id="emptyMsg">まだパズルがありません。<br>「つくる」から作ってみましょう。</p>
 </section>
 
+<!-- おくる（一覧） -->
+<section id="sendList" class="screen">
+  <div class="bar"><button class="back" data-go="home">← 戻る</button><h2>おくる</h2></div>
+  <p class="note" style="margin-bottom:12px">贈るパズルを選んでください</p>
+  <div id="sendBox"></div>
+  <p class="empty" id="sendEmpty">まだパズルがありません。<br>「つくる」から作ってみましょう。</p>
+</section>
+
+<!-- おくる（1つ） -->
+<section id="sendOne" class="screen">
+  <div class="bar"><button class="back" id="sendBack">← 戻る</button><h2>おくる</h2></div>
+  <div class="sendHead"><img id="sendImg" alt=""><div><p class="t" id="sendTo"></p><p class="s" id="sendInfo"></p></div></div>
+  <div id="sendStep1">
+    <button class="primary" id="sendBtn">贈るリンクをつくる</button>
+    <ul class="notes">
+      <li>リンクを開くだけで、アプリがなくても遊べます</li>
+      <li>写真は30日たつと自動で消えます。元の写真はスマホに残ります</li>
+      <li>リンクを知っている人は誰でも開けます。転送する前に、ひと声かけてあげてください</li>
+      <li>贈るためのパズルは、1日30枚まで作れます</li>
+    </ul>
+  </div>
+  <div id="sendStep2" style="display:none">
+    <div class="linkBox">
+      <p id="sendDone" style="font-family:var(--mincho)"></p>
+      <p class="url" id="sendUrl"></p>
+      <div class="row"><button class="main" id="shareBtn">送る（LINEなど）</button><button id="copyBtn">リンクをコピー</button></div>
+      <p class="msgline" id="copyMsg"></p>
+    </div>
+  </div>
+  <p class="msgline" id="sendErr"></p>
+</section>
+
+<!-- 受け取る -->
+<section id="recv" class="screen">
+  <div class="recvBox">
+    <p class="big1" id="recvTitle">読み込んでいます…</p>
+    <p class="sub1" id="recvSub"></p>
+    <img id="recvImg" alt="" style="display:none">
+    <button class="primary" id="recvBtn" style="display:none"></button>
+  </div>
+</section>
+
 <!-- ゲーム -->
 <section id="game" class="screen game">
   <div class="bar"><button class="back" id="gameBack">← 戻る</button><h2 id="gameTitle"></h2><button class="ghost" id="hintBtn">見本</button></div>
@@ -202,6 +263,7 @@ textarea{resize:vertical;line-height:1.7}
       <button id="savePhoto">写真を保存</button>
       <button id="saveCard">カードで保存</button>
     </div>
+    <button class="primary" id="cardMake" style="display:none;margin-top:16px;font-size:15px">あなたもパズルを贈る</button>
     <button class="close" id="cardClose">とじる</button>
   </div>
 </div>
@@ -330,8 +392,8 @@ async function renderList() {
     const row = document.createElement('div'); row.className = 'item';
     row.innerHTML = `<img alt=""><div class="info"><p class="t"></p><p class="s"></p></div><button class="del">削除</button>`;
     row.querySelector('img').src = p.img;
-    row.querySelector('.t').textContent = p.to ? p.to + 'へ' : 'パズル';
-    row.querySelector('.s').textContent = `${p.n * p.n} ピース・${fmt(p.created)}`;
+    row.querySelector('.t').textContent = p.received ? (p.from ? p.from + ' より' : '届いたパズル') : (p.to ? p.to + 'へ' : 'パズル');
+    row.querySelector('.s').textContent = `${p.n * p.n} ピース・${fmt(p.created)}${p.received ? '・届いたパズル' : ''}`;
     row.querySelector('img').onclick = row.querySelector('.info').onclick = () => startGame(p);
     const d = row.querySelector('.del');
     d.onclick = async () => {
@@ -507,6 +569,7 @@ function showCard() {
   $('cardFrom').textContent = p.from ? p.from + ' より' : '';
   $('cardTo').style.display = p.to ? '' : 'none';
   $('cardFrom').style.display = p.from ? '' : 'none';
+  $('cardMake').style.display = p.received ? 'block' : 'none';
   $('cardOv').classList.add('show');
 }
 $('cardClose').onclick = () => $('cardOv').classList.remove('show');
@@ -625,7 +688,139 @@ $('restoreIn').onchange = async e => {
   }
 };
 
-DB.open();
+/* ===== おくる ===== */
+const WORKER = 'https://piece-letter-send.tsearch-office.workers.dev';
+const DAY_LIMIT = 30;
+let SP = null; // 贈ろうとしているパズル
+
+$('goSend').onclick = () => { go('sendList'); renderSendList(); };
+async function renderSendList() {
+  const all = (await DB.all()).filter(p => !p.received).sort((a, b) => b.created - a.created);
+  const box = $('sendBox'); box.innerHTML = '';
+  $('sendEmpty').style.display = all.length ? 'none' : 'block';
+  all.forEach(p => {
+    const row = document.createElement('div'); row.className = 'item';
+    row.innerHTML = `<img alt=""><div class="info"><p class="t"></p><p class="s"></p></div>`;
+    row.querySelector('img').src = p.img;
+    row.querySelector('.t').textContent = p.to ? p.to + 'へ' : 'パズル';
+    const sent = p.sent && p.sent.expires > Date.now();
+    row.querySelector('.s').textContent = `${p.n * p.n} ピース・${fmt(p.created)}${sent ? '・リンクあり' : ''}`;
+    row.onclick = () => openSend(p);
+    box.appendChild(row);
+  });
+}
+function giftUrl(id) { return location.origin + location.pathname + '#g=' + id; }
+function openSend(p) {
+  SP = p;
+  $('sendImg').src = p.img;
+  $('sendTo').textContent = p.to ? p.to + 'へ' : 'パズル';
+  $('sendInfo').textContent = `${p.n * p.n} ピース` + (p.msg ? '\n' + p.msg : '');
+  $('sendErr').textContent = ''; $('copyMsg').textContent = '';
+  if (p.sent && p.sent.expires > Date.now() + 60 * 60 * 1000) showLink(p, false);
+  else { $('sendStep1').style.display = ''; $('sendStep2').style.display = 'none'; $('sendBtn').disabled = false; }
+  go('sendOne');
+}
+$('sendBack').onclick = () => { go('sendList'); renderSendList(); };
+function showLink(p, fresh) {
+  const d = new Date(p.sent.expires);
+  $('sendDone').textContent = (fresh ? 'リンクができました。' : 'このパズルのリンクはもうできています。') + `\n${d.getMonth() + 1}月${d.getDate()}日まで開けます。`;
+  $('sendDone').style.whiteSpace = 'pre-wrap';
+  $('sendUrl').textContent = giftUrl(p.sent.id);
+  $('sendStep1').style.display = 'none'; $('sendStep2').style.display = '';
+}
+function todayKey() { return 'pl_sent_' + today(); }
+$('sendBtn').onclick = async () => {
+  const p = SP; if (!p) return;
+  let cnt = 0; try { cnt = +localStorage.getItem(todayKey()) || 0; } catch (e) {}
+  if (cnt >= DAY_LIMIT) { $('sendErr').textContent = '今日はここまでです。また明日贈ってください'; return; }
+  $('sendBtn').disabled = true; $('sendErr').textContent = 'リンクをつくっています…';
+  try {
+    const r = await fetch(WORKER + '/gift', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ img: p.img, n: p.n, to: p.to, msg: p.msg, from: p.from })
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.id) {
+      $('sendErr').textContent = j.error === 'full' ? 'ただいま混み合っています。時間をおいてもう一度お試しください' : 'リンクをつくれませんでした。もう一度お試しください';
+      $('sendBtn').disabled = false; return;
+    }
+    p.sent = { id: j.id, expires: j.expires };
+    await DB.put(p);
+    try { localStorage.setItem(todayKey(), String(cnt + 1)); } catch (e) {}
+    $('sendErr').textContent = '';
+    showLink(p, true);
+  } catch (e) {
+    $('sendErr').textContent = '通信できませんでした。電波のよいところでもう一度お試しください';
+    $('sendBtn').disabled = false;
+  }
+};
+$('shareBtn').onclick = async () => {
+  const p = SP; if (!p || !p.sent) return;
+  const url = giftUrl(p.sent.id);
+  const text = (p.from ? p.from + 'から' : '') + 'パズルの手紙が届いています。開いて遊んでみてください';
+  if (navigator.share) {
+    try { await navigator.share({ title: 'Piece Letter', text, url }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  copyLink(url);
+};
+$('copyBtn').onclick = () => { if (SP && SP.sent) copyLink(giftUrl(SP.sent.id)); };
+async function copyLink(url) {
+  try { await navigator.clipboard.writeText(url); $('copyMsg').textContent = 'リンクをコピーしました。LINE などに貼り付けて送ってください'; }
+  catch (e) { $('copyMsg').textContent = 'コピーできませんでした。上のリンクを長押ししてコピーしてください'; }
+}
+
+/* ===== 受け取る ===== */
+async function receive(id) {
+  go('recv');
+  $('recvTitle').textContent = '読み込んでいます…'; $('recvSub').textContent = '';
+  $('recvImg').style.display = 'none'; $('recvBtn').style.display = 'none';
+  let g;
+  try {
+    const r = await fetch(WORKER + '/gift/' + id, { cache: 'no-store' });
+    if (r.status === 404) {
+      $('recvTitle').textContent = 'このパズルは期限が切れました';
+      $('recvSub').textContent = '贈られてから30日たつと、パズルは自動で消えます。\n贈ってくれた人に、もう一度送ってもらってください';
+      $('recvSub').style.whiteSpace = 'pre-wrap';
+      $('recvBtn').textContent = 'Piece Letter を開く'; $('recvBtn').style.display = 'block';
+      $('recvBtn').onclick = leaveGift;
+      return;
+    }
+    g = await r.json();
+    if (!g || !g.img) throw new Error('bad');
+  } catch (e) {
+    $('recvTitle').textContent = '読み込めませんでした';
+    $('recvSub').textContent = '電波のよいところで、もう一度開いてください';
+    $('recvBtn').textContent = 'もう一度読み込む'; $('recvBtn').style.display = 'block';
+    $('recvBtn').onclick = () => receive(id);
+    return;
+  }
+  const p = { id: 'r-' + id, created: g.created || Date.now(), n: g.n, img: g.img, to: g.to || '', msg: g.msg || '', from: g.from || '', received: true };
+  const have = (await DB.all()).find(x => x.id === p.id);
+  if (!have) await DB.put(p);
+  $('recvTitle').textContent = p.from ? p.from + ' から\nパズルの手紙が届きました' : 'パズルの手紙が届きました';
+  $('recvTitle').style.whiteSpace = 'pre-wrap';
+  $('recvSub').textContent = `${p.n * p.n} ピースのパズルです。\n完成させると、メッセージが読めます`;
+  $('recvSub').style.whiteSpace = 'pre-wrap';
+  $('recvImg').src = p.img; $('recvImg').style.display = 'block';
+  $('recvBtn').textContent = '開ける'; $('recvBtn').style.display = 'block';
+  $('recvBtn').onclick = () => startGame(p);
+}
+function leaveGift() {
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  go('home');
+}
+$('cardMake').onclick = () => {
+  $('cardOv').classList.remove('show');
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  resetMake(); go('make');
+};
+
+(async () => {
+  await DB.open();
+  const m = location.hash.match(/^#g=([A-Za-z0-9_-]{10,40})$/);
+  if (m) receive(m[1]);
+})();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
 </script>
 </body>
