@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piece Letter - パズルで贈る手紙</title>
+<meta name="description" content="写真をパズルにして、メッセージといっしょに贈れるアプリです。受け取った人はリンクを開くだけで遊べます。インストール不要、無料で使えます。">
+<link rel="icon" href="icon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="T-search">
+<meta property="og:title" content="Piece Letter - パズルで贈る手紙">
+<meta property="og:description" content="写真をパズルにして、メッセージといっしょに贈れるアプリです。受け取った人はリンクを開くだけで遊べます。インストール不要、無料で使えます。">
+<meta property="og:url" content="https://t-search.github.io/piece-letter/intro.html">
+<meta property="og:image" content="https://t-search.github.io/piece-letter/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--bg:#ffffff;--card:#f8efee;--accent:#c06c78;--text:#4a3a3c;--sub:#8c7a7a;--border:#eedcdc;--cta:#c06c78;
+  --mincho:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{text-size-adjust:100%;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;line-height:1.7}
+main{max-width:640px;margin:0 auto;padding:24px 18px 48px}
+.hero{text-align:center;padding:20px 0 4px}
+.brand{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:6px}
+.hero img{width:84px;height:84px;border-radius:20px;flex:0 0 84px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.bt{text-align:left;min-width:0}
+.bn{display:block;font-size:15px;font-weight:700;color:var(--sub);letter-spacing:.04em;line-height:1.2}
+h1{font-family:var(--mincho);font-size:clamp(22px,6vw,36px);white-space:nowrap;margin:2px 0 0;line-height:1.2;font-weight:normal;color:var(--accent);letter-spacing:.04em}
+.lead{color:var(--sub);margin:0 0 6px;font-size:clamp(13px,3.7vw,16px)}
+.h2box{font-family:var(--mincho);font-weight:normal;letter-spacing:.08em;font-size:20px;margin:40px 0 6px;background:var(--accent);color:#fff;border-radius:14px;padding:10px 14px;text-align:center}
+.note{color:var(--sub);font-size:14px;margin:0 0 12px}
+.btn{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:clamp(17px,4.6vw,22px);padding:18px 20px;border-radius:16px;background:var(--cta);color:#fff;box-shadow:0 6px 18px rgba(192,108,120,.4);letter-spacing:.02em}
+.btn:active{transform:translateY(1px);box-shadow:0 3px 10px rgba(192,108,120,.4)}
+
+/* ===== トップ画面の絵と番号 ===== */
+.intro{display:flex;gap:22px;align-items:center;margin-top:20px}
+.phone-img{position:relative;width:300px;flex:0 0 300px}
+.phone-img img{display:block;width:100%;height:auto;border-radius:24px;box-shadow:0 10px 30px rgba(74,58,60,.22)}
+.mk{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:var(--cta);color:#fff;font-weight:800;font-size:15px;line-height:28px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25);border:2px solid #fff}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:10px;flex:1;min-width:0}
+.legend li{display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.6}
+.legend .n{flex:0 0 24px;height:24px;border-radius:50%;background:var(--cta);color:#fff;font-weight:800;font-size:13px;line-height:24px;text-align:center;margin-top:1px}
+.legend b{display:block;font-size:15px}
+@media (max-width:600px){.intro{flex-direction:column}.phone-img{width:min(300px,78vw);flex-basis:auto}}
+
+/* ===== ホーム画面に追加 ===== */
+.sanote{border:2px solid var(--cta);border-radius:14px;padding:12px 14px;margin:0 0 16px;background:#fdf3f4;font-size:14px}
+.sanote p{margin:0 0 8px}
+.sanote[hidden]{display:none}
+.sabtn{font:inherit;font-weight:700;padding:10px 16px;border-radius:12px;border:0;background:var(--cta);color:#fff;cursor:pointer}
+.sadone{margin-left:10px;color:var(--sub);font-weight:700}
+.tabs{display:flex;gap:8px;margin:10px 0 12px}
+.tab{flex:1;padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--sub);font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+.tab[aria-selected=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pn[hidden]{display:none}
+.addimg{display:block;width:100%;height:auto;margin:6px auto 0}
+
+/* ===== 機能の見本 ===== */
+.samples{display:grid;grid-template-columns:repeat(3,1fr);gap:26px 12px;margin-top:20px;align-items:start}
+.ttl{display:table;margin:0 auto 8px;text-align:center;font-weight:800;font-size:clamp(11px,3vw,17px);background:#fff;border:1px solid var(--cta);color:var(--accent);border-radius:999px;padding:2px 10px;line-height:1.4;white-space:nowrap}
+.mpi{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 6px 18px rgba(74,58,60,.2)}
+.mcap{text-align:center;font-size:12px;color:var(--sub);margin-top:6px;line-height:1.45}
+.step{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;margin:16px 0 10px}
+.step .stn{flex:0 0 28px;height:28px;border-radius:50%;background:var(--cta);color:#fff;font-weight:800;font-size:15px;line-height:28px;text-align:center}
+footer{margin-top:40px;text-align:center;font-size:13px;color:var(--sub)}
+footer a{color:var(--sub);margin:0 8px}
+.ver{margin-left:.8em;font-size:.85em;color:#b8a8a8}
+/* ===== T-search の帯（ホームページと同じ。左の T-SEARCH でホームへ戻る） ===== */
+.tsb{position:sticky;top:0;z-index:100;background:#fff;border-bottom:1px solid #e4e3de}
+.tsb-in{max-width:1080px;margin:0 auto;padding:16px 24px;display:flex;align-items:center}
+.tsb a{display:flex;align-items:flex-end;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-weight:700;line-height:.8;padding-bottom:4px;border-bottom:1px solid #888780}
+.tsb .t{color:#aa003e;font-size:30px}
+.tsb .s{color:#2c2c2a;font-size:17px;letter-spacing:.22em;margin-left:.034em;margin-right:-.22em}
+@media (max-width:600px){.tsb-in{padding:10px 14px}.tsb .t{font-size:24px}.tsb .s{font-size:13px;letter-spacing:.18em;margin-right:-.18em}}
+</style>
+</head>
+<body>
+<header class="tsb"><div class="tsb-in"><a href="https://t-search.github.io/" aria-label="T-search のホームへ"><span class="t">T</span><span class="s">-SEARCH</span></a></div></header>
+<main>
+<section class="hero">
+  <div class="brand">
+    <img src="icon-192.png" alt="Piece Letter">
+    <div class="bt"><span class="bn">Piece Letter</span><h1>パズルで贈る手紙</h1></div>
+  </div>
+  <p class="lead">写真のパズルに、メッセージを添えて贈れます<br>受け取った人は、リンクを開くだけで遊べます</p>
+</section>
+
+<h2 class="h2box">Piece Letterの紹介</h2>
+<div class="intro">
+  <div class="phone-img">
+    <img src="img/intro-home.webp" alt="Piece Letter のトップ画面" width="750" height="1334">
+    <span class="mk" style="left:4.3%;top:41.2%">1</span>
+    <span class="mk" style="left:4.3%;top:58.1%">2</span>
+    <span class="mk" style="left:4.3%;top:75.0%">3</span>
+    <span class="mk" style="left:32%;top:89.5%">4</span>
+  </div>
+  <ol class="legend">
+    <li><span class="n">1</span><div><b>つくる</b>写真をえらんで、パズルを作ります</div></li>
+    <li><span class="n">2</span><div><b>あそぶ</b>作ったパズル、届いたパズルで遊べます</div></li>
+    <li><span class="n">3</span><div><b>おくる</b>メッセージを添えて、LINE などで贈れます</div></li>
+    <li><span class="n">4</span><div><b>つかいかた</b>使い方とプレミアムはこちら</div></li>
+  </ol>
+</div>
+
+<h2 class="h2box">ホーム画面に追加</h2>
+<!-- ホーム画面のアプリの中でこのページを開いているときだけ出す案内 -->
+<div class="sanote" id="saNote" hidden>
+  <p><b>いまはホーム画面のアプリの中で、このページを開いています。</b>この画面からはホーム画面に追加できません。</p>
+  <p>下のボタンでこのページのアドレスをコピーし、iPhone は Safari、Android は Chrome のアドレス欄に貼り付けて開いてから、追加してください。</p>
+  <button type="button" class="sabtn" id="saCopy">このページのアドレスをコピー</button>
+  <span class="sadone" id="saDone" hidden>コピーしました</span>
+</div>
+<p class="note">Piece Letter は、ホーム画面に追加して使います。受け取った人は追加しなくても遊べます。</p>
+<div class="step"><span class="stn">1</span>下のボタンでアプリを開く</div>
+<a class="btn" href="./">アプリを開く</a>
+<div class="step" style="margin-top:22px"><span class="stn">2</span>開いた画面でホーム画面に追加</div>
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" aria-selected="true" data-p="p-ios">iPhone</button>
+  <button class="tab" role="tab" aria-selected="false" data-p="p-and">Android</button>
+</div>
+<div class="pn" id="p-ios">
+  <img class="addimg" src="img/intro-add-ios.webp" alt="iPhoneでホーム画面に追加する手順：三本線をタップ、共有を選ぶ、ホーム画面に追加、追加" width="604" height="322">
+</div>
+<div class="pn" id="p-and" hidden>
+  <img class="addimg" src="img/intro-add-and.webp" alt="Androidでホーム画面に追加する手順：右上のメニュー、ホーム画面に追加、追加" width="604" height="322">
+</div>
+
+<h2 class="h2box">Piece Letterの機能</h2>
+<div class="samples">
+  <div><div class="ttl">つくる</div><img class="mpi" src="img/intro-make.webp" alt="パズルを作る画面" width="330" height="587" loading="lazy"><div class="mcap">写真とピースの数を<br>えらぶだけ</div></div>
+  <div><div class="ttl">ジグソー</div><img class="mpi" src="img/intro-jigsaw.webp" alt="ジグソーパズルで遊ぶ画面" width="330" height="587" loading="lazy"><div class="mcap">4〜64ピース<br>子どもから大人まで</div></div>
+  <div><div class="ttl">あそぶ</div><img class="mpi" src="img/intro-list.webp" alt="パズルの一覧の画面" width="330" height="587" loading="lazy"><div class="mcap">作ったパズルも<br>届いたパズルも</div></div>
+  <div><div class="ttl">おくる</div><img class="mpi" src="img/intro-send.webp" alt="パズルを贈る画面" width="330" height="587" loading="lazy"><div class="mcap">メッセージを<br>添えて贈る</div></div>
+  <div><div class="ttl">とどく</div><img class="mpi" src="img/intro-recv.webp" alt="パズルが届いた画面" width="330" height="587" loading="lazy"><div class="mcap">リンクを開くだけ<br>アプリはいりません</div></div>
+  <div><div class="ttl">完成カード</div><img class="mpi" src="img/intro-card.webp" alt="パズルが完成したときのカード" width="330" height="587" loading="lazy"><div class="mcap">完成すると<br>手紙がひらく</div></div>
+</div>
+
+<h2 class="h2box">プレミアム機能</h2>
+<div class="samples">
+  <div><div class="ttl">スライド</div><img class="mpi" src="img/intro-slide.webp" alt="スライドパズルの画面" width="330" height="587" loading="lazy"><div class="mcap">コマを動かして<br>絵をそろえる</div></div>
+  <div><div class="ttl">ことばならべ</div><img class="mpi" src="img/intro-word.webp" alt="ことばならべの画面" width="330" height="587" loading="lazy"><div class="mcap">バラバラの文字を<br>ならべて完成</div></div>
+  <div><div class="ttl">声のメッセージ</div><img class="mpi" src="img/intro-voice.webp" alt="声のメッセージを録る画面" width="330" height="587" loading="lazy"><div class="mcap">文字のかわりに<br>声で贈れます</div></div>
+</div>
+<p class="note" style="margin-top:16px">買い切り500円で、3つの機能が使えます。受け取った人は、いつでも無料で遊べます。アプリの「つかいかた」→「プレミアム」から購入できます。</p>
+<footer>
+  <a href="tokushoho.html">特定商取引法に基づく表記</a><a href="terms.html">利用規約・プライバシー</a>
+  <p>© T-search<span class="ver">ver 2026.12.09</span></p>
+</footer>
+</main>
+<script>
+(function(){
+  var tabs=document.querySelectorAll('.tab');
+  function show(id){
+    tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.p===id?'true':'false')});
+    document.querySelectorAll('.pn').forEach(function(p){p.hidden=(p.id!==id)});
+  }
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.p)})});
+  if(/Android/i.test(navigator.userAgent)) show('p-and');
+})();
+/* ホーム画面のアプリの中で開いているときだけ、Safari/Chrome で開き直す案内を出す */
+(function(){
+  var sa=false;
+  try{ sa = (window.navigator.standalone===true) || window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches; }catch(e){}
+  var box=document.getElementById('saNote'); if(!box||!sa) return;
+  box.hidden=false;
+  var url=location.origin+location.pathname;
+  document.getElementById('saCopy').addEventListener('click',function(){
+    var done=function(){ document.getElementById('saDone').hidden=false; };
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done,function(){ window.prompt('このアドレスをコピーしてください',url); }); }
+    else { window.prompt('このアドレスをコピーしてください',url); }
+  });
+})();
+</script>
+</body>
+</html>
