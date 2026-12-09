@@ -51,7 +51,6 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 .steps li{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 16px 16px 56px;margin-bottom:12px;line-height:1.8;font-size:15px}
 .steps li::before{counter-increment:st;content:counter(st);position:absolute;left:16px;top:16px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center}
 .steps .em{color:var(--accent);font-weight:bold}
-.a2hs{display:none;text-align:center;font-size:12px;color:var(--accent);margin-top:22px;line-height:1.8}
 .backup{margin-top:36px;text-align:center}
 .guideLink{margin-top:28px;text-align:center}
 .linkBox.guideBox{line-height:1.7;font-size:14px;margin-top:12px;padding:12px 16px}
@@ -128,6 +127,14 @@ textarea{resize:vertical;line-height:1.7}
 .pc.done{filter:none;pointer-events:none}
 .pc.auto{transition:transform .4s ease}
 .ghost:disabled{opacity:.4}
+/* スライドパズル */
+#board.slide{border:none;background:#e9e2d6;overflow:hidden}
+#board.slide .ghostImg{z-index:5;pointer-events:none}
+#board.slide.hint .ghostImg{opacity:1}
+.st{position:absolute;left:0;top:0;transition:transform .13s ease}
+.st.blank{opacity:0;transition:opacity .5s}
+.st.blank.show{opacity:1}
+.st.auto{transition:transform .5s ease}
 .nsuf{font-size:.78em}
 .gtools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-6px 0 10px}
 .gtools .count{margin:0;flex:1;text-align:center}
@@ -184,12 +191,12 @@ textarea{resize:vertical;line-height:1.7}
     <button class="big" id="goSend"><span class="ja">おくる</span><span class="en">SEND</span></button>
   </div>
   <div class="guideLink"><button id="goGuide">つかいかた</button></div>
-  <p class="a2hs" id="a2hs">ホーム画面に追加すると、いつでも遊べます<br>（共有ボタン（メニュー）→ ホーム画面に追加）</p>
 </section>
 
 <!-- つかいかた -->
 <section id="guide" class="screen">
   <div class="bar"><button class="back" data-go="home">← 戻る</button><h2>つかいかた</h2></div>
+  <div class="linkBox guideBox" id="a2hs" style="display:none"><h3>ホーム画面</h3><p>共有ボタン（メニュー）から追加すると、いつでも遊べます</p></div>
   <div class="linkBox guideBox"><h3>つくる</h3><p>写真をえらんでパズルが作れます</p></div>
   <div class="linkBox guideBox"><h3>あそぶ</h3><p>作ったパズルで遊べます</p></div>
   <div class="linkBox guideBox"><h3>おくる</h3><p>作ったパズルにメッセージを添えて、LINE などで贈れます</p></div>
@@ -205,7 +212,7 @@ textarea{resize:vertical;line-height:1.7}
     </div>
   </div>
   <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
-  <p class="ver" style="margin-top:10px">ver 2026.12.09j</p>
+  <p class="ver" style="margin-top:10px">ver 2026.12.09k</p>
 </section>
 
 <!-- つくる -->
@@ -222,15 +229,17 @@ textarea{resize:vertical;line-height:1.7}
   </div>
 
   <div class="field">
-    <span class="lbl">ピースの数</span>
-    <div class="seg" id="seg">
-      <button data-n="2">4</button>
-      <button data-n="3" class="on">9</button>
-      <button data-n="4">16</button>
-      <button data-n="6">36</button>
-      <button data-n="8">64</button>
+    <span class="lbl">種類</span>
+    <div class="seg" id="kindSeg">
+      <button data-k="jigsaw" class="on">ジグソー</button>
+      <button data-k="slide">スライド</button>
     </div>
-    <p class="note">4・9 は小さなお子さん向け、36 以上は大人向けです</p>
+  </div>
+
+  <div class="field">
+    <span class="lbl">ピースの数</span>
+    <div class="seg" id="seg"></div>
+    <p class="note" id="segNote"></p>
   </div>
 
   <button class="primary" id="makeBtn" disabled>パズルをつくる</button>
@@ -400,21 +409,37 @@ $('goGuide').onclick = () => go('guide');
 $('goMake').onclick = () => { resetMake(); go('make'); };
 
 /* ===== つくる ===== */
-let srcData = null, gridN = 3;
+let srcData = null, gridN = 3, kind = 'jigsaw';
+
+// 種類ごとのピースの数（n はたて・よこの数）
+const SEGS = {
+  jigsaw: { list: [[2, '4'], [3, '9'], [4, '16'], [6, '36'], [8, '64']], note: '4・9 は小さなお子さん向け、36 以上は大人向けです' },
+  slide: { list: [[3, '3×3'], [4, '4×4'], [5, '5×5']], note: '3×3 は小さなお子さん向け、4×4 以上は大人向けです' }
+};
+function renderSeg() {
+  const S = SEGS[kind];
+  if (!S.list.some(x => x[0] === gridN)) gridN = 3;
+  $('seg').innerHTML = '';
+  S.list.forEach(([n, t]) => {
+    const b = document.createElement('button'); b.textContent = t;
+    b.classList.toggle('on', n === gridN);
+    b.onclick = () => { gridN = n; renderSeg(); };
+    $('seg').appendChild(b);
+  });
+  $('segNote').textContent = S.note;
+  document.querySelectorAll('#kindSeg button').forEach(b => b.classList.toggle('on', b.dataset.k === kind));
+}
+document.querySelectorAll('#kindSeg button').forEach(b => b.onclick = () => { kind = b.dataset.k; renderSeg(); });
 
 function resetMake() {
-  srcData = null; gridN = 3;
+  srcData = null; gridN = 3; kind = 'jigsaw';
   $('fileIn').value = ''; $('photoPrev').removeAttribute('src');
   $('photoBox').classList.remove('has');
-  document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.n === '3'));
+  renderSeg();
   check();
 }
 function check() { $('makeBtn').disabled = !srcData; }
-
-document.querySelectorAll('#seg button').forEach(b => b.onclick = () => {
-  gridN = +b.dataset.n;
-  document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x === b));
-});
+renderSeg();
 
 // 元の写真はそのまま。小さいコピーを作って使う
 function shrink(file) {
@@ -456,11 +481,13 @@ $('makeBtn').onclick = async () => {
     id: Date.now().toString(36), created: Date.now(), n: gridN, img: srcData,
     to: '', msg: '', from: ''
   };
+  if (kind === 'slide') p.kind = 'slide'; // ジグソーは今までどおり（印なし）
   await DB.put(p);
   startGame(p, 'home');
 };
 
 /* ===== あそぶ（一覧） ===== */
+function sizeTxt(p) { return p.kind === 'slide' ? `スライド ${p.n}×${p.n}` : `${p.n * p.n} ピース`; }
 function fmt(t) { const d = new Date(t); return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`; }
 async function renderList() {
   const all = (await DB.all()).sort((a, b) => b.created - a.created);
@@ -471,7 +498,7 @@ async function renderList() {
     row.innerHTML = `<img alt=""><div class="info"><p class="t"></p><p class="s"></p></div><button class="del">削除</button>`;
     row.querySelector('img').src = p.img;
     if (p.received) setName(row.querySelector('.t'), p.from, ' より', '届いたパズル'); else setName(row.querySelector('.t'), p.to, ' へ', 'パズル');
-    row.querySelector('.s').textContent = `${p.n * p.n} ピース・${fmt(p.created)}${p.received ? '・届いたパズル' : ''}`;
+    row.querySelector('.s').textContent = `${sizeTxt(p)}・${fmt(p.created)}${p.received ? '・届いたパズル' : ''}`;
     row.querySelector('img').onclick = row.querySelector('.info').onclick = () => startGame(p, 'list');
     const d = row.querySelector('.del');
     d.onclick = async () => {
@@ -498,7 +525,7 @@ function startGame(p, from) {
   $('autoBtn').disabled = false;
   $('countTxt').classList.remove('done');
   const im = new Image();
-  im.onload = () => build(p, im);
+  im.onload = () => (p.kind === 'slide' ? buildSlide : build)(p, im);
   im.src = p.img;
 }
 $('gameBack').onclick = () => {
@@ -585,8 +612,100 @@ function build(p, im) {
   updateCount();
 }
 
+/* ===== スライドパズル ===== */
+function buildSlide(p, im) {
+  const area = $('area'); area.innerHTML = '';
+  const n = p.n, aspect = im.naturalWidth / im.naturalHeight;
+  const top = area.getBoundingClientRect().top + window.scrollY;
+  const maxW = Math.min(window.innerWidth - 24, 560);
+  const maxH = window.innerHeight - top - 12;
+  let bw = maxW, bh = bw / aspect;
+  if (bh > maxH) { bh = maxH; bw = bh * aspect; }
+  bw = Math.floor(bw); bh = Math.floor(bh);
+  area.style.width = maxW + 'px'; area.style.height = bh + 'px';
+  const bx = Math.floor((maxW - bw) / 2);
+
+  const board = document.createElement('div'); board.id = 'board'; board.className = 'slide';
+  board.style.cssText = `left:${bx}px;top:0;width:${bw}px;height:${bh}px`;
+  area.appendChild(board);
+
+  const tw = bw / n, th = bh / n, dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const tiles = [];
+  for (let k = 0; k < n * n; k++) {
+    const r = Math.floor(k / n), c = k % n;
+    const cv = document.createElement('canvas'); cv.className = 'st';
+    cv.width = Math.ceil(tw * dpr); cv.height = Math.ceil(th * dpr);
+    cv.style.width = tw + 'px'; cv.style.height = th + 'px';
+    const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+    ctx.drawImage(im, -c * tw, -r * th, bw, bh);
+    ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1; ctx.strokeRect(.5, .5, tw - 1, th - 1);
+    if (k === n * n - 1) cv.classList.add('blank'); // 右下の1枚は空きマス（完成したらはまる）
+    board.appendChild(cv);
+    tiles.push({ el: cv, home: k, pos: k });
+  }
+  const ghost = document.createElement('div'); ghost.className = 'ghostImg';
+  ghost.style.backgroundImage = `url(${p.img})`;
+  board.appendChild(ghost);
+
+  // 完成時に光らせる継ぎ目（まっすぐな線）
+  const seams = new Path2D();
+  for (let i = 1; i < n; i++) { seams.moveTo(0, i * th); seams.lineTo(bw, i * th); seams.moveTo(i * tw, 0); seams.lineTo(i * tw, bh); }
+
+  G = { p, im, slide: true, n, tiles, grid: [], blank: n * n - 1, moves: 0, over: false, tw, th,
+        seams, size: Math.min(tw, th), bx, bw, bh, board, aw: maxW, ah: bh };
+  // 空きマスを動かして混ぜる → 必ず解ける並びになる
+  do {
+    G.grid = tiles.map((t, i) => i); G.blank = n * n - 1;
+    let prev = -1;
+    for (let i = 0; i < n * n * 40; i++) {
+      const nb = slideNeighbors(G.blank).filter(x => x !== prev);
+      const to = nb[Math.floor(Math.random() * nb.length)];
+      G.grid[G.blank] = G.grid[to]; G.grid[to] = n * n - 1; prev = G.blank; G.blank = to;
+    }
+  } while (slideSolved());
+  G.grid.forEach((ti, pos) => { tiles[ti].pos = pos; });
+  tiles.forEach(stPlace);
+  board.addEventListener('pointerdown', e => {
+    if (G.over) return;
+    e.preventDefault();
+    const rc = board.getBoundingClientRect();
+    const c = Math.floor((e.clientX - rc.left) / G.tw), r = Math.floor((e.clientY - rc.top) / G.th);
+    if (r >= 0 && r < n && c >= 0 && c < n) slideTap(r * n + c);
+  });
+  updateCount();
+}
+function slideNeighbors(pos) {
+  const n = G.n, r = Math.floor(pos / n), c = pos % n, out = [];
+  if (r > 0) out.push(pos - n); if (r < n - 1) out.push(pos + n);
+  if (c > 0) out.push(pos - 1); if (c < n - 1) out.push(pos + 1);
+  return out;
+}
+function slideSolved() { return G.grid.every((ti, pos) => ti === pos); }
+function stPlace(t) { const n = G.n; t.el.style.transform = `translate(${(t.pos % n) * G.tw}px,${Math.floor(t.pos / n) * G.th}px)`; }
+// 空きマスと同じ列のコマをタップ → 間のコマがまとめてずれる
+function slideTap(pos) {
+  const n = G.n, br = Math.floor(G.blank / n), bc = G.blank % n, r = Math.floor(pos / n), c = pos % n;
+  if (pos === G.blank || (r !== br && c !== bc)) return;
+  const step = r === br ? (c > bc ? 1 : -1) : (r > br ? n : -n);
+  while (G.blank !== pos) {
+    const from = G.blank + step, ti = G.grid[from];
+    G.grid[G.blank] = ti; G.tiles[ti].pos = G.blank; stPlace(G.tiles[ti]);
+    G.grid[from] = n * n - 1; G.blank = from; G.moves++;
+  }
+  G.tiles[n * n - 1].pos = G.blank;
+  updateCount();
+  if (slideSolved()) slideDone(250);
+}
+function slideDone(wait) {
+  G.over = true;
+  const last = G.tiles[G.n * G.n - 1]; last.pos = last.home; stPlace(last);
+  setTimeout(() => { last.el.classList.add('show'); updateCount(); }, wait);
+  setTimeout(complete, wait + 700);
+}
+
 function place(pc) { pc.el.style.transform = `translate(${pc.x}px,${pc.y}px)`; }
 function updateCount() {
+  if (G.slide) { $('countTxt').textContent = G.over ? '完成！' : `${G.moves} 手`; return; }
   const left = G.total - G.placed;
   $('countTxt').textContent = left ? `のこり ${left} ピース` : '完成！';
 }
@@ -642,6 +761,14 @@ $('hintBtn').onclick = () => {
 
 // おまかせ：のこりのピースを順番に正しい場所へ
 $('autoBtn').onclick = () => {
+  if (G && G.slide) { // スライド：コマをすべて正しい場所へ
+    if (G.over) return;
+    $('autoBtn').disabled = true;
+    G.tiles.forEach(t => { t.el.classList.add('auto'); t.pos = t.home; stPlace(t); });
+    G.grid = G.tiles.map((t, i) => i); G.blank = G.n * G.n - 1;
+    slideDone(550);
+    return;
+  }
   if (!G || G.placed === G.total) return;
   $('autoBtn').disabled = true;
   const g = G, rest = g.pieces.filter(q => !q.done);
@@ -845,7 +972,7 @@ async function renderSendList() {
     row.innerHTML = `<img alt=""><div class="info"><p class="t"></p><p class="s"></p></div>`;
     row.querySelector('img').src = p.img;
     setName(row.querySelector('.t'), p.to, ' へ', 'パズル');
-    row.querySelector('.s').textContent = `${p.n * p.n} ピース・${fmt(p.created)}`;
+    row.querySelector('.s').textContent = `${sizeTxt(p)}・${fmt(p.created)}`;
     row.onclick = () => openSend(p);
     box.appendChild(row);
   });
@@ -857,7 +984,7 @@ function openSend(p) {
   SP = p; CUR = null;
   $('sendImg').src = p.img;
   $('sendTo').textContent = 'パズル';
-  $('sendInfo').textContent = `${p.n * p.n} ピース・${fmt(p.created)}`;
+  $('sendInfo').textContent = `${sizeTxt(p)}・${fmt(p.created)}`;
   let lastFrom = ''; try { lastFrom = localStorage.getItem('pl_from') || ''; } catch (e) {}
   $('sFrom').value = lastFrom || p.from || '';
   $('sTo').value = p.to || '';
@@ -888,7 +1015,7 @@ $('sendBtn').onclick = async () => {
   try {
     const r = await fetch(WORKER + '/gift', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ img: p.img, n: p.n, to, msg, from })
+      body: JSON.stringify({ img: p.img, n: p.n, kind: p.kind, to, msg, from })
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.id) {
@@ -945,7 +1072,7 @@ async function receive(id) {
     $('recvBtn').onclick = () => receive(id);
     return;
   }
-  await showGift({ id: 'r-' + id, created: g.created || Date.now(), n: g.n, img: g.img, to: g.to || '', msg: g.msg || '', from: g.from || '', received: true });
+  await showGift({ id: 'r-' + id, created: g.created || Date.now(), n: g.n, kind: g.kind === 'slide' ? 'slide' : undefined, img: g.img, to: g.to || '', msg: g.msg || '', from: g.from || '', received: true });
 }
 async function showGift(p) {
   go('recv');
@@ -953,7 +1080,7 @@ async function showGift(p) {
   if (!have) await DB.put(p);
   $('recvTitle').textContent = p.from ? p.from + ' から\nパズルの手紙が届きました' : 'パズルの手紙が届きました';
   $('recvTitle').style.whiteSpace = 'pre-wrap';
-  $('recvSub').textContent = `${p.n * p.n} ピースのパズルです。\n` + (p.msg ? '完成させると、メッセージが読めます' : '完成させてみてください');
+  $('recvSub').textContent = (p.kind === 'slide' ? `${p.n}×${p.n} のスライドパズルです。\n` : `${p.n * p.n} ピースのパズルです。\n`) + (p.msg ? '完成させると、メッセージが読めます' : '完成させてみてください');
   $('recvSub').style.whiteSpace = 'pre-wrap';
   $('recvImg').src = p.img; $('recvImg').style.display = 'block';
   $('recvBtn').textContent = 'ひらく'; $('recvBtn').style.display = 'block';
