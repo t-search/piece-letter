@@ -244,7 +244,7 @@ textarea{resize:vertical;line-height:1.7}
     </div>
   </div>
   <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
-  <p class="ver" style="margin-top:10px">ver 2026.12.09r</p>
+  <p class="ver" style="margin-top:10px">ver 2026.12.09s</p>
 </section>
 
 <!-- つくる -->
@@ -1051,8 +1051,11 @@ function showCard() {
   $('cardImg').src = G.revealSrc || p.img;
   $('savePhoto').style.display = p.noPhoto ? 'none' : '';
   setName($('cardTo'), p.to, ' へ', '');
-  $('cardMsg').textContent = p.msg;
-  $('cardMsg').style.display = p.msg ? '' : 'none';
+  if (p.voice) { // 声のメッセージ：丸の ▶ で聞ける
+    $('cardMsg').innerHTML = `<span class="vmsg"><button class="mic" id="cardPlay" style="width:44px;height:44px;margin:0" aria-label="聞く"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button><span id="cardVLbl">声のメッセージ（${mmss(p.voiceSec)}）</span></span>`;
+    $('cardPlay').onclick = () => playVoice(p.voice, $('cardVLbl'), '声のメッセージ', p.voiceSec);
+  } else $('cardMsg').textContent = p.msg;
+  $('cardMsg').style.display = (p.msg || p.voice) ? '' : 'none';
   setName($('cardFrom'), p.from, ' より', '');
   $('cardTo').style.display = p.to ? '' : 'none';
   $('cardFrom').style.display = p.from ? '' : 'none';
@@ -1081,7 +1084,7 @@ function makeCard(p, im) {
   const ih = Math.round(iw * (im.naturalHeight || im.height) / (im.naturalWidth || im.width));
   const m = document.createElement('canvas').getContext('2d');
   m.font = `40px ${SERIF}`;
-  const lines = p.msg ? wrap(m, p.msg, iw - 40) : [];
+  const lines = p.msg ? wrap(m, p.msg, iw - 40) : p.voice ? ['\u0001声のメッセージ'] : []; // \u0001 は小さい文字の印
   const LH = 84, rows = (p.to ? 1 : 0) + lines.length + (p.from ? 1 : 0);
   const H = pad + ih + 60 + rows * LH + 150;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -1097,7 +1100,11 @@ function makeCard(p, im) {
   let y = top + LH - 22;
   if (p.to) { c.font = `40px ${SERIF}`; c.textAlign = 'left'; c.fillText(p.to, pad + 16, y); const w = c.measureText(p.to).width; c.font = `31px ${SERIF}`; c.fillText(' へ', pad + 16 + w, y); y += LH; }
   c.font = `40px ${SERIF}`; c.textAlign = 'left';
-  lines.forEach(l => { c.fillText(l, pad + 16, y); y += LH; });
+  lines.forEach(l => {
+    if (l[0] === '\u0001') { c.font = `30px ${SERIF}`; c.fillStyle = '#8c7a7a'; c.fillText('♪ ' + l.slice(1), pad + 16, y); c.font = `40px ${SERIF}`; c.fillStyle = '#4a3a3c'; }
+    else c.fillText(l, pad + 16, y);
+    y += LH;
+  });
   if (p.from) { c.textAlign = 'right'; c.font = `31px ${SERIF}`; c.fillText(' より', W - pad - 16, y); const w = c.measureText(' より').width; c.font = `40px ${SERIF}`; c.fillText(p.from, W - pad - 16 - w, y); }
   c.font = `26px ${SERIF}`; c.fillStyle = '#c06c78'; c.textAlign = 'center';
   c.fillText('Piece Letter', W / 2, H - 64);
@@ -1228,11 +1235,28 @@ function vState(st) {
 function resetVoice() {
   if (REC && REC.state === 'recording') { REC.onstop = null; REC.stop(); }
   clearInterval(recTimer);
-  if (VOICE) URL.revokeObjectURL(VOICE.url);
   VOICE = null; $('vErr').textContent = ''; vState('idle'); setMode('text');
+}
+// iPhone：マイクを使うと音が耳元のスピーカーから出ることがあるので、聞くときは「再生だけ」に切り替える
+function audioMode(t) { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) {} }
+// 再生中は 0 から秒数を数える（lbl：秒数を出す場所、pre：前に付ける言葉、total：長さ）
+function playVoice(url, lbl, pre, total) {
+  audioMode('playback');
+  let a = $('vAudio');
+  if (!a) { a = document.createElement('audio'); a.id = 'vAudio'; a.setAttribute('playsinline', ''); a.preload = 'auto'; document.body.appendChild(a); }
+  a.onerror = () => { $('vErr').textContent = '再生できませんでした（' + (a.error ? a.error.code : '?') + '）'; };
+  if (a.src !== url) { a.src = url; a.load(); }
+  a.currentTime = 0;
+  const show = t => { if (lbl) lbl.textContent = `${pre}（${mmss(t)} / ${mmss(total)}）`; };
+  a.ontimeupdate = () => show(Math.min(total, Math.floor(a.currentTime)));
+  a.onended = () => { if (lbl) lbl.textContent = `${pre}（${mmss(total)}）`; };
+  show(0);
+  const pr = a.play();
+  if (pr) pr.catch(e => { $('vErr').textContent = '再生できませんでした（' + e.name + '）'; });
 }
 async function startRec() {
   $('vErr').textContent = '';
+  audioMode('play-and-record');
   let st;
   try { st = await navigator.mediaDevices.getUserMedia({ audio: true }); }
   catch (e) { $('vErr').textContent = 'マイクが使えませんでした。マイクの使用を許可してください'; return; }
@@ -1241,14 +1265,15 @@ async function startRec() {
   REC = new MediaRecorder(st, type ? { mimeType: type } : undefined);
   REC.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
   REC.onstop = () => {
-    st.getTracks().forEach(t => t.stop()); clearInterval(recTimer);
+    st.getTracks().forEach(t => t.stop()); clearInterval(recTimer); audioMode('playback');
     const sec = Math.max(1, Math.min(30, Math.round((Date.now() - recT0) / 1000)));
-    if (VOICE) URL.revokeObjectURL(VOICE.url);
-    const blob = new Blob(chunks, { type: REC.mimeType || type || 'audio/mp4' });
-    VOICE = { blob, url: URL.createObjectURL(blob), sec };
-    vState('done');
+    const blob = new Blob(chunks, { type: (REC.mimeType || type || 'audio/mp4').split(';')[0] });
+    if (!blob.size) { $('vErr').textContent = '録音できませんでした。もう一度お試しください'; vState('idle'); return; }
+    const fr = new FileReader();
+    fr.onload = () => { VOICE = { blob, url: fr.result, sec }; vState('done'); };
+    fr.readAsDataURL(blob);
   };
-  REC.start(); recT0 = Date.now(); vState('rec');
+  REC.start(1000); recT0 = Date.now(); vState('rec');
   $('recTime').textContent = '録音中　0:00 / 0:30';
   recTimer = setInterval(() => {
     const s = Math.floor((Date.now() - recT0) / 1000);
@@ -1259,15 +1284,15 @@ async function startRec() {
 $('recBtn').onclick = startRec;
 $('reBtn').onclick = startRec;
 $('stopBtn').onclick = () => { if (REC && REC.state === 'recording') REC.stop(); };
-$('playBtn').onclick = () => { if (VOICE) new Audio(VOICE.url).play().catch(() => { $('vErr').textContent = '再生できませんでした'; }); };
+$('playBtn').onclick = () => { if (VOICE) playVoice(VOICE.url, $('playLbl'), '聞く', VOICE.sec); };
 
 function showLink() {
   const d = new Date(CUR.expires);
   // 確認：だれへ・メッセージ・だれから（入れたものだけ）
   setName($('cfTo'), CUR.to, ' へ', ''); $('cfTo').style.display = CUR.to ? '' : 'none';
   if (CUR.voice) { // 確認画面：丸の ▶ で聞ける
-    $('cfMsg').innerHTML = `<span class="vmsg"><button class="mic" id="cfPlay" style="width:44px;height:44px;margin:0" aria-label="聞く"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>声のメッセージ（${mmss(CUR.voice.sec)}）</span>`;
-    $('cfPlay').onclick = () => new Audio(CUR.voice.url).play().catch(() => {});
+    $('cfMsg').innerHTML = `<span class="vmsg"><button class="mic" id="cfPlay" style="width:44px;height:44px;margin:0" aria-label="聞く"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button><span id="cfVLbl">声のメッセージ（${mmss(CUR.voice.sec)}）</span></span>`;
+    $('cfPlay').onclick = () => playVoice(CUR.voice.url, $('cfVLbl'), '声のメッセージ', CUR.voice.sec);
   }
   else $('cfMsg').textContent = CUR.msg;
   $('cfMsg').style.display = (CUR.msg || CUR.voice) ? '' : 'none';
@@ -1288,7 +1313,7 @@ $('sendBtn').onclick = async () => {
   try {
     const r = await fetch(WORKER + '/gift', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ img: p.img, n: p.n, kind: p.kind, word: p.word, noPhoto: p.noPhoto, to, msg, from })
+      body: JSON.stringify({ img: p.img, n: p.n, kind: p.kind, word: p.word, noPhoto: p.noPhoto, to, msg, from, voice: voice ? voice.url : undefined, voiceSec: voice ? voice.sec : undefined })
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.id) {
@@ -1349,7 +1374,7 @@ async function receive(id) {
     $('recvBtn').onclick = () => receive(id);
     return;
   }
-  await showGift({ id: 'r-' + id, created: g.created || Date.now(), n: g.n, kind: (g.kind === 'slide' || (g.kind === 'word' && g.word)) ? g.kind : undefined, word: g.word, noPhoto: g.noPhoto === true && g.kind === 'word' ? true : undefined, img: g.img, to: g.to || '', msg: g.msg || '', from: g.from || '', received: true });
+  await showGift({ id: 'r-' + id, created: g.created || Date.now(), n: g.n, kind: (g.kind === 'slide' || (g.kind === 'word' && g.word)) ? g.kind : undefined, word: g.word, noPhoto: g.noPhoto === true && g.kind === 'word' ? true : undefined, img: g.img, to: g.to || '', msg: g.msg || '', from: g.from || '', voice: typeof g.voice === 'string' && g.voice.startsWith('data:audio/') ? g.voice : undefined, voiceSec: g.voiceSec || 0, received: true });
 }
 async function showGift(p) {
   go('recv');
