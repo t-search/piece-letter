@@ -141,10 +141,9 @@ textarea{resize:vertical;line-height:1.7}
 .wPhoto.clear img,.wPhoto.paper img{filter:none;transform:none}
 .wbox{position:absolute;inset:0}
 .wslot{position:absolute;border:1px dashed #cfc6b8;border-radius:8px;background:rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;font-family:var(--mincho);color:var(--sub)}
-.wslot span{opacity:0;transition:opacity .3s}
-.wbox.hint .wslot span{opacity:.4}
 .wt{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;background:var(--paper);border:1px solid var(--line);border-radius:8px;font-family:var(--mincho);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14);transition:transform .18s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .wt.ng{animation:shake .45s}
+.wt.ok{color:var(--accent);border-color:var(--accent);background:#fbf1ec}
 .wbox.over .wt{color:var(--accent);box-shadow:none;pointer-events:none}
 @keyframes shake{0%,100%{margin-left:0}20%{margin-left:-6px}40%{margin-left:6px}60%{margin-left:-4px}80%{margin-left:4px}}
 .nsuf{font-size:.78em}
@@ -218,7 +217,7 @@ textarea{resize:vertical;line-height:1.7}
     </div>
   </div>
   <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
-  <p class="ver" style="margin-top:10px">ver 2026.12.09n</p>
+  <p class="ver" style="margin-top:10px">ver 2026.12.09o</p>
 </section>
 
 <!-- つくる -->
@@ -549,6 +548,7 @@ function startGame(p, from) {
   go('game');
   setName($('gameTitle'), p.to, ' へ', 'パズル');
   $('hintBtn').classList.remove('on');
+  $('hintBtn').style.visibility = p.kind === 'word' ? 'hidden' : ''; // ことばならべは「おてほん」なし（赤くなるのが手がかり）
   $('autoBtn').disabled = false;
   $('countTxt').classList.remove('done');
   const im = new Image();
@@ -769,8 +769,10 @@ function buildWord(p, im) {
   const chars = Array.from(p.word), L = chars.length, aspect = im.naturalWidth / im.naturalHeight;
   const top = area.getBoundingClientRect().top + window.scrollY;
   const maxW = Math.min(window.innerWidth - 24, 560);
-  const maxH = window.innerHeight - top - 12;
-  const gap = 6, cols = Math.min(L, 7);
+  // Safari で開いたときは、ページに重なる下のバーの分をあける
+  const maxH = window.innerHeight - top - 12 - (LOCK ? 80 : 0);
+  // 文字のマスは2行まで（8文字以上は半分ずつ2行に）
+  const cols = L <= 7 ? L : Math.ceil(L / 2), gap = cols > 7 ? 4 : 6;
   const ts = Math.min(52, Math.floor((maxW - gap * (cols - 1)) / cols)), rows = Math.ceil(L / cols);
   const blockH = rows * ts + (rows - 1) * gap;
   let bh = Math.max(120, maxH - blockH * 2 - 48), bw = bh * aspect;
@@ -797,7 +799,6 @@ function buildWord(p, im) {
     const el = document.createElement('div'); el.className = 'wslot';
     const [x, y] = cell(k, slotY);
     el.style.cssText = `left:${x}px;top:${y}px;width:${ts}px;height:${ts}px;font-size:${fs}px`;
-    const sp = document.createElement('span'); sp.textContent = ch; el.appendChild(sp);
     box.appendChild(el);
     return { x, y, tile: -1 };
   });
@@ -820,6 +821,7 @@ function buildWord(p, im) {
   updateCount();
 }
 function wtPlace(t) {
+  t.el.classList.toggle('ok', t.slot >= 0 && t.ch === G.chars[t.slot]); // 正しいマスに入ったら赤く
   const x = t.slot < 0 ? t.hx : G.slots[t.slot].x, y = t.slot < 0 ? t.hy : G.slots[t.slot].y;
   t.el.style.transform = `translate(${x}px,${y}px)`;
 }
