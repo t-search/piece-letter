@@ -113,6 +113,13 @@ textarea{resize:vertical;line-height:1.7}
 .item .s{font-size:12px;color:var(--sub);margin-top:4px}
 .del{font-size:13px;color:var(--sub);padding:8px 10px;border-radius:8px}
 .del.sure{background:#a4523f;color:#fff}
+/* 一覧は2列 */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid .item{flex-direction:column;align-items:stretch;gap:8px;margin:0;padding:8px}
+.grid .item img{width:100%;height:auto;aspect-ratio:1}
+.grid .foot{display:flex;align-items:flex-end;gap:4px}
+.grid .item .t{font-size:15px}
+.grid .del{padding:4px 6px;font-size:12px;white-space:nowrap}
 .empty{color:var(--sub);text-align:center;margin-top:40px;font-family:var(--mincho);line-height:1.8}
 
 /* ゲーム */
@@ -139,6 +146,9 @@ textarea{resize:vertical;line-height:1.7}
 .wPhoto{position:absolute;overflow:hidden;border-radius:2px;background:#e9e2d6}
 .wPhoto img{width:100%;height:100%;display:block;filter:blur(14px) brightness(1.05);transform:scale(1.12);transition:filter 1s,transform 1s}
 .wPhoto.clear img,.wPhoto.paper img{filter:none;transform:none}
+.wPhoto.paper{background:#f4efe6}
+.wPhoto.paper img{position:absolute;inset:0;margin:auto;width:42%;height:42%;object-fit:contain}
+.wPhoto.paper.word img{width:100%;height:100%}
 .wbox{position:absolute;inset:0}
 .wslot{position:absolute;border:1px dashed #cfc6b8;border-radius:8px;background:rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;font-family:var(--mincho);color:var(--sub)}
 .wt{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;background:var(--paper);border:1px solid var(--line);border-radius:8px;font-family:var(--mincho);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14);transition:transform .18s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -217,7 +227,7 @@ textarea{resize:vertical;line-height:1.7}
     </div>
   </div>
   <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
-  <p class="ver" style="margin-top:10px">ver 2026.12.09o</p>
+  <p class="ver" style="margin-top:10px">ver 2026.12.09p</p>
 </section>
 
 <!-- つくる -->
@@ -260,7 +270,7 @@ textarea{resize:vertical;line-height:1.7}
 <!-- あそぶ（一覧） -->
 <section id="list" class="screen">
   <div class="bar"><button class="back" data-go="home">← 戻る</button><h2>あそぶ</h2></div>
-  <div id="listBox"></div>
+  <div id="listBox" class="grid"></div>
   <p class="empty" id="emptyMsg">まだパズルがありません。<br>「つくる」から作ってみましょう。</p>
 </section>
 
@@ -268,7 +278,7 @@ textarea{resize:vertical;line-height:1.7}
 <section id="sendList" class="screen">
   <div class="bar"><button class="back" data-go="home">← 戻る</button><h2>おくる</h2></div>
   <p class="note" style="margin-bottom:12px">贈るパズルを選んでください</p>
-  <div id="sendBox"></div>
+  <div id="sendBox" class="grid"></div>
   <p class="empty" id="sendEmpty">まだパズルがありません。<br>「つくる」から作ってみましょう。</p>
 </section>
 
@@ -513,18 +523,19 @@ $('makeBtn').onclick = async () => {
 };
 
 /* ===== あそぶ（一覧） ===== */
-function sizeTxt(p) { return p.kind === 'slide' ? `スライド ${p.n}×${p.n}` : p.kind === 'word' ? `ことばならべ ${p.n}文字` : `${p.n * p.n} ピース`; }
-function fmt(t) { const d = new Date(t); return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`; }
+// 一覧の名前と大きさ
+function kindName(p) { return p.kind === 'slide' ? 'スライド' : p.kind === 'word' ? 'ことばならべ' : 'ジグソー'; }
+function sizeOnly(p) { return p.kind === 'slide' ? `${p.n}×${p.n}` : p.kind === 'word' ? `${p.n}文字` : `${p.n * p.n}ピース`; }
 async function renderList() {
   const all = (await DB.all()).sort((a, b) => b.created - a.created);
   const box = $('listBox'); box.innerHTML = '';
   $('emptyMsg').style.display = all.length ? 'none' : 'block';
   all.forEach(p => {
     const row = document.createElement('div'); row.className = 'item';
-    row.innerHTML = `<img alt=""><div class="info"><p class="t"></p><p class="s"></p></div><button class="del">削除</button>`;
-    row.querySelector('img').src = thumbSrc(p);
-    if (p.received) setName(row.querySelector('.t'), p.from, ' より', '届いたパズル'); else setName(row.querySelector('.t'), p.to, ' へ', 'パズル');
-    row.querySelector('.s').textContent = `${sizeTxt(p)}・${fmt(p.created)}${p.received ? '・届いたパズル' : ''}`;
+    row.innerHTML = `<img alt=""><div class="foot"><div class="info"><p class="t"></p><p class="s"></p></div><button class="del">削除</button></div>`;
+    row.querySelector('img').src = p.noPhoto ? noPhotoMark() : thumbSrc(p); // あそぶ：写真なしはマーク
+    if (p.received) setName(row.querySelector('.t'), p.from, ' より', '届いたパズル'); else row.querySelector('.t').textContent = kindName(p);
+    row.querySelector('.s').textContent = p.received ? `${kindName(p)} ${sizeOnly(p)}` : sizeOnly(p);
     row.querySelector('img').onclick = row.querySelector('.info').onclick = () => startGame(p, 'list');
     const d = row.querySelector('.del');
     d.onclick = async () => {
@@ -546,7 +557,7 @@ let BACK_TO = 'list'; // ゲームの「戻る」で戻る画面
 function startGame(p, from) {
   BACK_TO = from || 'list';
   go('game');
-  setName($('gameTitle'), p.to, ' へ', 'パズル');
+  if (p.received && p.to) setName($('gameTitle'), p.to, ' へ', ''); else $('gameTitle').textContent = kindName(p);
   $('hintBtn').classList.remove('on');
   $('hintBtn').style.visibility = p.kind === 'word' ? 'hidden' : ''; // ことばならべは「おてほん」なし（赤くなるのが手がかり）
   $('autoBtn').disabled = false;
@@ -742,6 +753,20 @@ function paperImg() {
   return cv;
 }
 // 一覧の小さな絵：写真なしのことば並べは、言葉を書いた便せん（できあがりの絵）
+// 写真なしマーク（写真の絵に斜線）
+let NOPHOTO = '';
+function noPhotoMark() {
+  if (NOPHOTO) return NOPHOTO;
+  const c = document.createElement('canvas'); c.width = c.height = 200; const x = c.getContext('2d');
+  x.fillStyle = '#f4efe6'; x.fillRect(0, 0, 200, 200);
+  x.strokeStyle = '#b5aa98'; x.fillStyle = '#b5aa98'; x.lineWidth = 7; x.lineJoin = x.lineCap = 'round';
+  x.strokeRect(46, 58, 108, 84);                                   // 写真のわく
+  x.beginPath(); x.moveTo(56, 132); x.lineTo(88, 96); x.lineTo(108, 116); x.lineTo(122, 102); x.lineTo(144, 132); x.stroke(); // 山
+  x.beginPath(); x.arc(124, 80, 8, 0, Math.PI * 2); x.fill();      // 太陽
+  x.strokeStyle = '#f4efe6'; x.lineWidth = 16; x.beginPath(); x.moveTo(40, 160); x.lineTo(160, 40); x.stroke(); // 斜線のすき間
+  x.strokeStyle = '#a73c31'; x.lineWidth = 7; x.beginPath(); x.moveTo(40, 160); x.lineTo(160, 40); x.stroke();  // 斜線
+  return NOPHOTO = c.toDataURL('image/png');
+}
 const THUMB = {};
 function thumbSrc(p) {
   if (!p.noPhoto) return p.img;
@@ -784,7 +809,7 @@ function buildWord(p, im) {
 
   const ph = document.createElement('div'); ph.className = 'wPhoto' + (p.noPhoto ? ' paper' : '');
   ph.style.cssText = `left:${bx}px;top:0;width:${bw}px;height:${bh}px`;
-  const pim = document.createElement('img'); pim.src = p.img; ph.appendChild(pim);
+  const pim = document.createElement('img'); pim.src = p.noPhoto ? noPhotoMark() : p.img; ph.appendChild(pim); // 写真なしは遊ぶ間マーク
   area.appendChild(ph);
   const box = document.createElement('div'); box.className = 'wbox'; area.appendChild(box);
 
@@ -850,7 +875,7 @@ function wordDone(wait) {
     const cv = wordImg(G.p.word);
     G.cardIm = cv; G.revealSrc = cv.toDataURL('image/jpeg', 0.9);
     const pim = G.photo.querySelector('img');
-    setTimeout(() => { pim.style.transition = 'opacity .6s'; pim.style.opacity = 0; setTimeout(() => { pim.src = G.revealSrc; pim.style.opacity = 1; }, 600); }, wait);
+    setTimeout(() => { pim.style.transition = 'opacity .6s'; pim.style.opacity = 0; setTimeout(() => { G.photo.classList.add('word'); pim.src = G.revealSrc; pim.style.opacity = 1; }, 600); }, wait);
     setTimeout(complete, wait + 1500);
     return;
   }
@@ -1123,8 +1148,8 @@ async function renderSendList() {
     const row = document.createElement('div'); row.className = 'item';
     row.innerHTML = `<img alt=""><div class="info"><p class="t"></p><p class="s"></p></div>`;
     row.querySelector('img').src = thumbSrc(p);
-    setName(row.querySelector('.t'), p.to, ' へ', 'パズル');
-    row.querySelector('.s').textContent = `${sizeTxt(p)}・${fmt(p.created)}`;
+    row.querySelector('.t').textContent = kindName(p);
+    row.querySelector('.s').textContent = sizeOnly(p);
     row.onclick = () => openSend(p);
     box.appendChild(row);
   });
@@ -1135,8 +1160,8 @@ let CUR = null; // いま作ったリンク
 function openSend(p) {
   SP = p; CUR = null;
   $('sendImg').src = thumbSrc(p);
-  $('sendTo').textContent = 'パズル';
-  $('sendInfo').textContent = `${sizeTxt(p)}・${fmt(p.created)}`;
+  $('sendTo').textContent = kindName(p);
+  $('sendInfo').textContent = sizeOnly(p);
   let lastFrom = ''; try { lastFrom = localStorage.getItem('pl_from') || ''; } catch (e) {}
   $('sFrom').value = lastFrom || p.from || '';
   $('sTo').value = p.to || '';
