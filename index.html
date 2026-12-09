@@ -45,6 +45,17 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 .big.withIc{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;padding:20px 16px}
 .big.withIc .ic{grid-row:1/3;color:var(--accent);display:flex;justify-content:center}
 .big.withIc .ja,.big.withIc .en{grid-column:2}
+/* プレミアム */
+.lk{display:none;position:absolute;top:5px;right:6px;opacity:.6}
+#kindSeg button,#mSeg button{position:relative}
+body.nopro .lk{display:inline}
+.pkey{font-family:Menlo,Consolas,monospace;font-size:20px;letter-spacing:.08em;text-align:center;margin:10px 0 4px;color:var(--ink)}
+.pfeat{margin:8px 0 4px;padding-left:1.2em;line-height:1.9;font-size:15px}
+.pprice{font-family:var(--mincho);font-size:18px;text-align:center;margin:12px 0}
+.pwait{font-size:13px;color:var(--accent);margin:8px 0;text-align:center}
+.prow{display:flex;gap:8px}.prow input{flex:1;font-family:Menlo,Consolas,monospace}
+.prow button{padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:14px;white-space:nowrap}
+.plinks{text-align:center;font-size:12px;margin-top:18px}.plinks a{color:var(--sub);margin:0 8px}
 /* ボイスメッセージ */
 .mseg{display:flex;gap:6px;margin-bottom:10px}
 .mseg button{flex:1;padding:8px 0;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:14px}
@@ -226,12 +237,42 @@ textarea{resize:vertical;line-height:1.7}
   <div class="guideLink"><button id="goGuide">つかいかた</button></div>
 </section>
 
+<!-- プレミアム -->
+<section id="premium" class="screen">
+  <div class="bar"><button class="back" id="premBack">← 戻る</button><h2>プレミアム</h2></div>
+  <div id="premOn" class="linkBox guideBox" style="display:none">
+    <h3>プレミアムは有効です</h3>
+    <p>スライド・ことばならべ・声のメッセージが使えます</p>
+    <p class="pkey" id="premKey"></p>
+    <p class="note">機種変更のときは、新しいスマホでこのキーを入れてください。キーは控えておいてください</p>
+    <div class="backup" style="margin-top:10px"><button id="premCopy">キーをコピー</button></div>
+  </div>
+  <div id="premOff">
+    <div class="linkBox guideBox">
+      <h3>プレミアムでできること</h3>
+      <ul class="pfeat"><li>スライドパズル</li><li>ことばならべ</li><li>声のメッセージ</li></ul>
+      <p class="note">受け取った人は、いつでも無料で遊べます</p>
+      <p class="pprice">買い切り 500円</p>
+      <p class="pwait" id="premWait" style="display:none">お支払いの確認中です <button id="premClaim" class="ghost" style="margin-left:6px;padding:4px 12px;font-size:12px">確認する</button></p>
+      <button class="primary" id="premBuy">購入する</button>
+      <p class="note">支払いページ（Stripe）が開きます。支払いが済んだら Piece Letter に戻ってください。自動で有効になります</p>
+    </div>
+    <div class="linkBox guideBox">
+      <h3>キーをお持ちの方</h3>
+      <div class="prow" style="margin-top:6px"><input id="premKeyIn" type="text" placeholder="PL-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="premKeyBtn">登録</button></div>
+      <p class="note" id="premMsg"></p>
+    </div>
+  </div>
+  <p class="plinks"><a href="tokushoho.html" target="_blank" rel="noopener">特定商取引法に基づく表記</a><a href="terms.html" target="_blank" rel="noopener">利用規約・プライバシー</a></p>
+</section>
+
 <!-- つかいかた -->
 <section id="guide" class="screen">
   <div class="bar"><button class="back" data-go="home">← 戻る</button><h2>つかいかた</h2></div>
   <div class="linkBox guideBox"><h3>つくる</h3><p>写真をえらんでパズルが作れます</p></div>
   <div class="linkBox guideBox"><h3>あそぶ</h3><p>作ったパズルで遊べます</p></div>
   <div class="linkBox guideBox"><h3>おくる</h3><p>作ったパズルにメッセージを添えて、LINE などで贈れます</p></div>
+  <div class="linkBox guideBox"><h3>プレミアム</h3><p>スライド・ことばならべ・声のメッセージが使えます（500円）</p><div class="backup" style="margin-top:8px"><button id="goPremium">プレミアムを見る</button></div></div>
   <div class="linkBox guideBox"><h3>とっておく</h3><p>贈ってもらった写真やカードは写真アプリに保存できます</p></div>
   <div class="linkBox guideBox"><h3>データ</h3>
     <div class="backup">
@@ -244,7 +285,7 @@ textarea{resize:vertical;line-height:1.7}
     </div>
   </div>
   <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
-  <p class="ver" style="margin-top:10px">ver 2026.12.09s</p>
+  <p class="ver" style="margin-top:10px">ver 2026.12.09t</p>
 </section>
 
 <!-- つくる -->
@@ -264,8 +305,8 @@ textarea{resize:vertical;line-height:1.7}
     <span class="lbl">種類</span>
     <div class="seg" id="kindSeg">
       <button data-k="jigsaw" class="on">ジグソー</button>
-      <button data-k="slide">スライド</button>
-      <button data-k="word">ことばならべ</button>
+      <button data-k="slide">スライド<svg class="lk" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg></button>
+      <button data-k="word">ことばならべ<svg class="lk" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg></button>
     </div>
   </div>
 
@@ -314,7 +355,7 @@ textarea{resize:vertical;line-height:1.7}
     </div>
     <div class="field">
       <span class="lbl">メッセージ（任意）</span>
-      <div class="mseg" id="mSeg"><button data-m="text" class="on">文字</button><button data-m="voice">声</button></div>
+      <div class="mseg" id="mSeg"><button data-m="text" class="on">文字</button><button data-m="voice">声<svg class="lk" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg></button></div>
       <div id="mText">
         <textarea id="sMsg" rows="4" maxlength="200"></textarea>
         <p class="note">パズルが完成したときに表示されます</p>
@@ -461,6 +502,75 @@ $('goPlay').onclick = () => go('list');
 $('goGuide').onclick = () => go('guide');
 $('goMake').onclick = () => { resetMake(); go('make'); };
 
+/* ===== プレミアム（スライド・ことばならべ・声） ===== */
+// 購入の流れ：受付番号(ref)を作って支払いページへ渡す → 支払いが済むと Stripe が Worker に知らせ、Worker がキーを作る
+// → アプリに戻ったら、受付番号でキーを受け取る（Pick Pon と同じ仕組み）
+const PREMIUM_ON = true;
+const PAY_URL = 'https://buy.stripe.com/eVqeV566NbGeb1g2YD5wI01'; // Stripe の支払いページ（本番）
+const PREM_URL = 'https://piece-letter-send.tsearch-office.workers.dev';
+let PREM = { key: '', ref: '' };
+try { const v = JSON.parse(localStorage.getItem('pl_premium') || 'null'); if (v) PREM = { key: v.key || '', ref: v.ref || '' }; } catch (e) {}
+function savePrem() { try { localStorage.setItem('pl_premium', JSON.stringify(PREM)); } catch (e) {} premUI(); }
+const isPro = () => !PREMIUM_ON || !!PREM.key;
+function premUI() { document.body.classList.toggle('nopro', !isPro()); }
+function premPost(path, body) {
+  return fetch(PREM_URL + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json());
+}
+function newRef() {
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', b = new Uint8Array(24);
+  crypto.getRandomValues(b);
+  let s = ''; for (const x of b) s += A[x % A.length]; return s;
+}
+let claiming = false;
+function claimPremium(quiet) {
+  if (!PREMIUM_ON || !PREM.ref || PREM.key || claiming) return;
+  claiming = true;
+  premPost('/claim', { ref: PREM.ref }).then(d => {
+    claiming = false;
+    if (d && d.key) { PREM = { key: d.key, ref: '' }; savePrem(); renderPremium(); alert('プレミアムが有効になりました'); }
+    else if (!quiet) alert('まだ支払いが確認できません。少し待ってからもう一度押してください');
+  }).catch(() => { claiming = false; if (!quiet) alert('通信できませんでした'); });
+}
+function renderPremium() {
+  $('premOn').style.display = PREM.key ? '' : 'none';
+  $('premOff').style.display = PREM.key ? 'none' : '';
+  $('premKey').textContent = PREM.key;
+  $('premWait').style.display = PREM.ref && !PREM.key ? '' : 'none';
+  $('premMsg').textContent = '';
+}
+let PREM_BACK = 'home';
+function openPremium() {
+  const cur = document.querySelector('.screen.active');
+  PREM_BACK = cur && cur.id !== 'premium' ? cur.id : 'home';
+  renderPremium(); go('premium'); claimPremium(true);
+}
+$('premBack').onclick = () => go(PREM_BACK);
+$('goPremium').onclick = openPremium;
+$('premBuy').onclick = () => {
+  if (!PAY_URL) { alert('準備中です'); return; }
+  if (!PREM.ref) { PREM.ref = newRef(); savePrem(); }
+  const url = PAY_URL + '?client_reference_id=' + encodeURIComponent(PREM.ref) + '&locale=ja';
+  const w = window.open(url, '_blank');
+  if (!w) location.href = url;
+  renderPremium();
+};
+$('premClaim').onclick = () => claimPremium(false);
+$('premKeyBtn').onclick = () => {
+  const v = $('premKeyIn').value.trim().toUpperCase().replace(/\s+/g, '');
+  if (!v) { $('premMsg').textContent = 'キーを入れてください'; return; }
+  $('premMsg').textContent = '確認中です…';
+  premPost('/check', { key: v }).then(d => {
+    if (d && d.ok) { PREM = { key: d.key, ref: '' }; savePrem(); $('premKeyIn').value = ''; renderPremium(); alert('プレミアムが有効になりました'); }
+    else $('premMsg').textContent = 'このキーは確認できませんでした。入力をお確かめください';
+  }).catch(() => { $('premMsg').textContent = '通信できませんでした'; });
+};
+$('premCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText(PREM.key); $('premCopy').textContent = 'コピーしました'; setTimeout(() => { $('premCopy').textContent = 'キーをコピー'; }, 2000); } catch (e) {}
+};
+// 支払いページから戻ってきたら、キーを受け取りにいく
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') claimPremium(true); });
+premUI();
+
 /* ===== つくる ===== */
 let srcData = null, gridN = 3, kind = 'jigsaw';
 
@@ -488,7 +598,10 @@ function renderSeg() {
   $('segNote').textContent = S.note;
   document.querySelectorAll('#kindSeg button').forEach(b => b.classList.toggle('on', b.dataset.k === kind));
 }
-document.querySelectorAll('#kindSeg button').forEach(b => b.onclick = () => { kind = b.dataset.k; renderSeg(); });
+document.querySelectorAll('#kindSeg button').forEach(b => b.onclick = () => {
+  if (b.dataset.k !== 'jigsaw' && !isPro()) { openPremium(); return; } // スライド・ことばならべはプレミアム
+  kind = b.dataset.k; renderSeg();
+});
 const cleanWord = () => Array.from($('wordIn').value.replace(/\s/g, '')).slice(0, 20).join('');
 $('wordIn').oninput = () => check();
 
@@ -1138,7 +1251,7 @@ function today() { const d = new Date(); return `${d.getFullYear()}-${String(d.g
 $('backupBtn').onclick = async () => {
   const all = await DB.all();
   if (!all.length) { alert('保存するパズルがまだありません'); return; }
-  const data = { app: 'PieceLetter', version: 1, saved: Date.now(), puzzles: all };
+  const data = { app: 'PieceLetter', version: 1, saved: Date.now(), puzzles: all, premiumKey: PREM.key || undefined };
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
   const name = `piece-letter-${today()}.json`;
   const file = new File([blob], name, { type: 'application/json' });
@@ -1158,6 +1271,7 @@ $('restoreIn').onchange = async e => {
   try {
     const data = JSON.parse(await f.text());
     if (data.app !== 'PieceLetter' || !Array.isArray(data.puzzles)) throw new Error('bad');
+    if (typeof data.premiumKey === 'string' && data.premiumKey && !PREM.key) { PREM = { key: data.premiumKey, ref: '' }; savePrem(); } // プレミアムキーも引き継ぐ
     const have = new Set((await DB.all()).map(p => p.id));
     let added = 0;
     for (const p of data.puzzles) {
@@ -1225,7 +1339,10 @@ function setMode(m) {
   $('mText').style.display = m === 'text' ? '' : 'none';
   $('mVoice').style.display = m === 'voice' ? '' : 'none';
 }
-document.querySelectorAll('#mSeg button').forEach(b => b.onclick = () => setMode(b.dataset.m));
+document.querySelectorAll('#mSeg button').forEach(b => b.onclick = () => {
+  if (b.dataset.m === 'voice' && !isPro()) { openPremium(); return; } // 声のメッセージはプレミアム
+  setMode(b.dataset.m);
+});
 function vState(st) {
   $('vIdle').style.display = st === 'idle' ? '' : 'none';
   $('vRec').style.display = st === 'rec' ? '' : 'none';
