@@ -132,26 +132,41 @@ textarea{resize:vertical;line-height:1.7}
 .gtools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-6px 0 10px}
 .gtools .count{margin:0;flex:1;text-align:center}
 .reveal{position:absolute;opacity:0;pointer-events:none;transition:opacity .9s;z-index:9999;border-radius:2px}
-.reveal.on{opacity:1;animation:glow 1.8s ease-out}
+.reveal.on{opacity:1;animation:glow 2.1s ease-out}
 @keyframes glow{
-  0%{box-shadow:0 0 0 0 rgba(255,232,180,0);filter:brightness(1)}
-  45%{box-shadow:0 0 46px 14px rgba(255,232,180,.95);filter:brightness(1.18)}
-  100%{box-shadow:0 0 0 0 rgba(255,232,180,0);filter:brightness(1)}
+  0%{box-shadow:0 0 0 0 rgba(255,220,150,0);filter:brightness(1);transform:scale(1)}
+  35%{box-shadow:0 0 60px 22px rgba(255,220,150,1);filter:brightness(1.25);transform:scale(1.045)}
+  60%{box-shadow:0 0 40px 12px rgba(255,220,150,.8);filter:brightness(1.1);transform:scale(1.02)}
+  100%{box-shadow:0 0 0 0 rgba(255,220,150,0);filter:brightness(1);transform:scale(1)}
 }
+.seam{position:absolute;pointer-events:none;z-index:10002;transition:opacity .7s;mix-blend-mode:screen;filter:blur(1.5px) brightness(1.1)}
+.seam.out{opacity:0}
+.shine{position:absolute;overflow:hidden;pointer-events:none;z-index:10000}
+.shine::after{content:"";position:absolute;top:-20%;bottom:-20%;width:45%;left:-60%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.75),rgba(255,255,255,0));transform:skewX(-18deg);animation:sweep 1.1s .35s ease-in-out forwards}
+@keyframes sweep{to{left:120%}}
+.spark{position:absolute;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:10001;animation:spark 1.3s ease-out forwards}
+@keyframes spark{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.count.done{color:var(--accent);font-size:17px;animation:pop .6s ease-out}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
 
 /* 完成カード */
 .ov{position:fixed;inset:0;background:rgba(46,42,38,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:10000;perspective:1200px}
 .ov.show{display:flex}
-.card{background:var(--paper);border-radius:6px;padding:22px 22px 16px;width:100%;max-width:420px;max-height:92vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.3);transform-origin:top center;animation:open .9s cubic-bezier(.2,.8,.2,1)}
+.card{background:var(--paper);border-radius:6px;padding:18px 20px 14px;width:100%;max-width:420px;max-height:92vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.3);transform-origin:top center;animation:open .9s cubic-bezier(.2,.8,.2,1)}
 @keyframes open{from{transform:rotateX(75deg) scale(.92);opacity:0}to{transform:none;opacity:1}}
 .card img{width:100%;border-radius:3px;display:block}
-.card .to{font-family:var(--mincho);font-size:19px;margin-top:18px}
-.card .msg{font-family:var(--mincho);font-size:16px;line-height:1.9;margin-top:10px;white-space:pre-wrap;word-break:break-all}
-.card .from{font-family:var(--mincho);font-size:15px;text-align:right;margin-top:12px}
-.card .brandmark{text-align:center;color:var(--gold);font-size:11px;letter-spacing:.25em;margin-top:16px;font-family:var(--mincho)}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+/* 便箋：名前・メッセージは同じ大きさ、罫線の上に書く */
+.letter{margin-top:12px;padding:0 6px;border-top:1px solid #e4dbcc;font-family:var(--mincho);font-size:16px;line-height:34px;background:repeating-linear-gradient(to bottom,transparent 0 33px,#e4dbcc 33px 34px)}
+.letter p{margin:0}
+.card .msg{white-space:pre-wrap;word-break:break-all}
+.card .from{text-align:right}
+.card .brandmark{text-align:center;color:var(--gold);font-size:14px;letter-spacing:.25em;margin-top:14px;font-family:var(--mincho)}
+.card .brandmark::before{content:"";display:block;width:100%;height:1px;background:var(--accent);margin:0 auto 10px}
+.card .joinBox{margin-top:6px;padding-top:0;border-top:none}
+.card .joinBox .primary{margin-top:8px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .acts button{flex:1 1 40%;padding:11px 6px;border:1px solid var(--line);border-radius:10px;font-size:13px;background:var(--bg);white-space:nowrap}
-.close{display:block;margin:12px auto 0;color:var(--sub);font-size:14px;padding:8px 20px}
+.close{display:block;width:auto;margin:10px auto 0;padding:9px 28px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:14px;color:var(--ink,#2e2a26)}
 </style>
 </head>
 <body>
@@ -190,7 +205,7 @@ textarea{resize:vertical;line-height:1.7}
     </div>
   </div>
   <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
-  <p class="ver" style="margin-top:10px">ver 2026.12.09i</p>
+  <p class="ver" style="margin-top:10px">ver 2026.12.09j</p>
 </section>
 
 <!-- つくる -->
@@ -305,14 +320,16 @@ textarea{resize:vertical;line-height:1.7}
 <div class="ov" id="cardOv">
   <div class="card">
     <img id="cardImg" alt="">
-    <p class="to" id="cardTo"></p>
-    <p class="msg" id="cardMsg"></p>
-    <p class="from" id="cardFrom"></p>
-    <p class="brandmark">Piece Letter</p>
+    <div class="letter">
+      <p class="to" id="cardTo"></p>
+      <p class="msg" id="cardMsg"></p>
+      <p class="from" id="cardFrom"></p>
+    </div>
     <div class="acts">
       <button id="savePhoto">写真を保存</button>
       <button id="saveCard">カードで保存</button>
     </div>
+    <p class="brandmark">Piece Letter</p>
     <div class="joinBox" id="cardJoin" style="display:none">
       <p class="jq">あなたもパズルを贈ってみませんか？</p>
       <button class="primary" id="cardJoinBtn" style="font-size:14px;letter-spacing:.05em;white-space:nowrap;padding:14px 8px">アプリをホーム画面に追加する</button>
@@ -479,6 +496,7 @@ function startGame(p, from) {
   setName($('gameTitle'), p.to, ' へ', 'パズル');
   $('hintBtn').classList.remove('on');
   $('autoBtn').disabled = false;
+  $('countTxt').classList.remove('done');
   const im = new Image();
   im.onload = () => build(p, im);
   im.src = p.img;
@@ -559,7 +577,11 @@ function build(p, im) {
     pieces.push(pc);
   }
 
-  G = { p, im, pieces, size, placed: 0, total: n * n, z: 10, aw, ah, bx, bw, bh, board };
+  // 継ぎ目（内側の線）だけの線：完成時に光らせる
+  const seams = new Path2D();
+  for (let r = 1; r < n; r++) for (let c = 0; c < n; c++) { seams.moveTo(c * pw, r * ph); edge(seams, c * pw, r * ph, (c + 1) * pw, r * ph, -H[r][c], size); }
+  for (let c = 1; c < n; c++) for (let r = 0; r < n; r++) { seams.moveTo(c * pw, (r + 1) * ph); edge(seams, c * pw, (r + 1) * ph, c * pw, r * ph, -V[r][c], size); }
+  G = { p, im, pieces, seams, size, placed: 0, total: n * n, z: 10, aw, ah, bx, bw, bh, board };
   updateCount();
 }
 
@@ -635,12 +657,62 @@ $('autoBtn').onclick = () => {
 
 /* ===== 完成 ===== */
 function complete() {
-  const rv = document.createElement('img');
-  rv.className = 'reveal'; rv.src = G.p.img;
-  rv.style.cssText = `left:${G.bx}px;top:0;width:${G.bw}px;height:${G.bh}px`;
-  $('area').appendChild(rv);
-  requestAnimationFrame(() => rv.classList.add('on'));
-  setTimeout(showCard, 1900);
+  // まず、ピースの継ぎ目から光が漏れる
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const sm = document.createElement('canvas'); sm.className = 'seam';
+  sm.width = Math.ceil(G.bw * dpr); sm.height = Math.ceil(G.bh * dpr);
+  sm.style.cssText = `left:${G.bx}px;top:0;width:${G.bw}px;height:${G.bh}px`;
+  const sc = sm.getContext('2d'); sc.scale(dpr, dpr);
+  const W = G.bw, Hh = G.bh, maxLw = Math.max(10, G.size * 0.2), T = 1300, t0 = performance.now();
+  $('area').appendChild(sm);
+  const drawSeam = now => {
+    const k = Math.min(1, (now - t0) / T), e = k * k; // だんだん速く太くなる
+    sc.clearRect(0, 0, W, Hh);
+    sc.save();
+    sc.lineJoin = sc.lineCap = 'round'; sc.shadowColor = '#ffcf6b';
+    const flick = k < .35 ? (.55 + .45 * Math.abs(Math.sin(now / 45))) : 1; // はじめはちらつく
+    sc.globalAlpha = flick;
+    // 外へ行くほど薄くなる光のにじみ（太い薄い線を重ねる）＋ 芯は細く明るく
+    const spread = maxLw * 2.2 * e;
+    sc.shadowBlur = 0; sc.strokeStyle = '#ffd98a';
+    for (let i = 7; i >= 1; i--) {
+      sc.globalAlpha = flick * 0.09 * (1 + (7 - i) * 0.35);
+      sc.lineWidth = 2 + spread * i / 7;
+      sc.stroke(G.seams);
+    }
+    sc.globalAlpha = flick;
+    sc.shadowColor = '#fff1c4'; sc.shadowBlur = 6 + 16 * e;
+    sc.strokeStyle = '#fffaf0'; sc.lineWidth = 1.2 + 2.5 * e;
+    sc.stroke(G.seams);
+    sc.restore();
+    if (k < 1) requestAnimationFrame(drawSeam);
+    else setTimeout(() => sm.classList.add('out'), 150);
+  };
+  requestAnimationFrame(drawSeam);
+  setTimeout(() => sm.remove(), T + 1200);
+  setTimeout(() => {
+    const rv = document.createElement('img');
+    rv.className = 'reveal'; rv.src = G.p.img;
+    rv.style.cssText = `left:${G.bx}px;top:0;width:${G.bw}px;height:${G.bh}px`;
+    $('area').appendChild(rv);
+    requestAnimationFrame(() => rv.classList.add('on'));
+    // ひかりが横切る
+    const sh = document.createElement('div'); sh.className = 'shine';
+    sh.style.cssText = rv.style.cssText; $('area').appendChild(sh);
+    // 紙吹雪のような光の粒
+    const cols = ['#e8c36a', '#a73c31', '#fff3d6', '#f2b8a0'];
+    const cx = G.bx + G.bw / 2, cy = G.bh / 2;
+    for (let k = 0; k < 36; k++) {
+      const d = document.createElement('span'); d.className = 'spark';
+      const a = Math.random() * Math.PI * 2, r = Math.max(G.bw, G.bh) * (0.55 + Math.random() * 0.5);
+      const sz = 5 + Math.random() * 8;
+      d.style.cssText = `left:${cx - sz / 2}px;top:${cy - sz / 2}px;width:${sz}px;height:${sz}px;background:${cols[k % cols.length]};--dx:${Math.cos(a) * r}px;--dy:${Math.sin(a) * r}px;animation-delay:${0.25 + Math.random() * 0.3}s`;
+      $('area').appendChild(d);
+      setTimeout(() => d.remove(), 2000);
+    }
+    $('countTxt').classList.add('done');
+  }, 1350);
+  setTimeout(showCard, 3600);
 }
 function showCard() {
   const p = G.p;
@@ -677,19 +749,23 @@ function makeCard(p, im) {
   const m = document.createElement('canvas').getContext('2d');
   m.font = `40px ${SERIF}`;
   const lines = p.msg ? wrap(m, p.msg, iw - 40) : [];
-  const textH = (p.to ? 84 : 0) + lines.length * 66 + (p.from ? 96 : 0);
-  const H = pad + ih + 100 + textH + 130;
+  const LH = 84, rows = (p.to ? 1 : 0) + lines.length + (p.from ? 1 : 0);
+  const H = pad + ih + 60 + rows * LH + 150;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const c = cv.getContext('2d');
   c.fillStyle = '#fffdf9'; c.fillRect(0, 0, W, H);
   c.strokeStyle = '#e3dcd0'; c.lineWidth = 2; c.strokeRect(28, 28, W - 56, H - 56);
   c.drawImage(im, pad, pad, iw, ih);
-  let y = pad + ih + 100;
+  // 便箋の罫線
+  const top = pad + ih + 60;
+  c.strokeStyle = '#e4dbcc'; c.lineWidth = 2;
+  for (let i = 0; i <= rows; i++) { const ly = top + i * LH; c.beginPath(); c.moveTo(pad, ly); c.lineTo(W - pad, ly); c.stroke(); }
   c.fillStyle = '#2e2a26';
-  if (p.to) { c.font = `46px ${SERIF}`; c.textAlign = 'left'; c.fillText(p.to, pad + 20, y); const w = c.measureText(p.to).width; c.font = `36px ${SERIF}`; c.fillText(' へ', pad + 20 + w, y); y += 84; }
+  let y = top + LH - 22;
+  if (p.to) { c.font = `40px ${SERIF}`; c.textAlign = 'left'; c.fillText(p.to, pad + 16, y); const w = c.measureText(p.to).width; c.font = `31px ${SERIF}`; c.fillText(' へ', pad + 16 + w, y); y += LH; }
   c.font = `40px ${SERIF}`; c.textAlign = 'left';
-  lines.forEach(l => { c.fillText(l, pad + 20, y); y += 66; });
-  if (p.from) { y += 30; c.textAlign = 'right'; c.font = `32px ${SERIF}`; c.fillText(' より', W - pad - 20, y); const w = c.measureText(' より').width; c.font = `40px ${SERIF}`; c.fillText(p.from, W - pad - 20 - w, y); }
+  lines.forEach(l => { c.fillText(l, pad + 16, y); y += LH; });
+  if (p.from) { c.textAlign = 'right'; c.font = `31px ${SERIF}`; c.fillText(' より', W - pad - 16, y); const w = c.measureText(' より').width; c.font = `40px ${SERIF}`; c.fillText(p.from, W - pad - 16 - w, y); }
   c.font = `26px ${SERIF}`; c.fillStyle = '#a73c31'; c.textAlign = 'center';
   c.fillText('Piece Letter', W / 2, H - 64);
   return cv;
