@@ -45,6 +45,12 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 .brandLogo .blRow{display:flex;align-items:baseline;justify-content:center;line-height:.82;border-bottom:1px solid #8a8a8a}
 .brandLogo .blT{font-size:23.5px;color:#aa003e;margin-right:4px}
 .brandLogo .blS{font-size:13.5px;letter-spacing:.3em;margin-right:-.3em;color:#2d2d2b}
+.joinBox{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);text-align:center}
+.joinBox .jq{font-family:var(--mincho);font-size:17px;margin-bottom:12px}
+.steps{counter-reset:st;list-style:none;margin:10px 0 20px}
+.steps li{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 16px 16px 56px;margin-bottom:12px;line-height:1.8;font-size:15px}
+.steps li::before{counter-increment:st;content:counter(st);position:absolute;left:16px;top:16px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center}
+.steps .em{color:var(--accent);font-weight:bold}
 .a2hs{display:none;text-align:center;font-size:12px;color:var(--accent);margin-top:22px;line-height:1.8}
 .backup{margin-top:36px;text-align:center}
 .backup .row{display:flex;gap:10px;justify-content:center}
@@ -134,7 +140,7 @@ textarea{resize:vertical;line-height:1.7}
 .card .from{font-family:var(--mincho);font-size:15px;text-align:right;margin-top:12px}
 .card .brandmark{text-align:center;color:var(--gold);font-size:11px;letter-spacing:.25em;margin-top:16px;font-family:var(--mincho)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.acts button{flex:1 1 30%;padding:11px 6px;border:1px solid var(--line);border-radius:10px;font-size:13px;background:var(--bg);white-space:nowrap}
+.acts button{flex:1 1 40%;padding:11px 6px;border:1px solid var(--line);border-radius:10px;font-size:13px;background:var(--bg);white-space:nowrap}
 .close{display:block;margin:12px auto 0;color:var(--sub);font-size:14px;padding:8px 20px}
 </style>
 </head>
@@ -160,9 +166,9 @@ textarea{resize:vertical;line-height:1.7}
     <input type="file" id="restoreIn" accept=".json,application/json" hidden>
     <p class="note">作ったパズルをファイルに残せます。機種変更のときなどに使ってください</p>
   </div>
-  <p class="a2hs" id="a2hs">ホーム画面に追加すると、いつでも遊べます<br>（共有ボタン → ホーム画面に追加）</p>
+  <p class="a2hs" id="a2hs">ホーム画面に追加すると、いつでも遊べます<br>（共有ボタン（メニュー）→ ホーム画面に追加）</p>
   <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
-  <p class="ver" style="margin-top:10px">ver 2026.12.09b</p>
+  <p class="ver" style="margin-top:10px">ver 2026.12.09g</p>
 </section>
 
 <!-- つくる -->
@@ -258,6 +264,13 @@ textarea{resize:vertical;line-height:1.7}
   </div>
 </section>
 
+<!-- 贈ってみる（ホーム画面へ） -->
+<section id="join" class="screen">
+  <div class="bar"><h2>Piece Letter をはじめる</h2></div>
+  <p style="font-family:var(--mincho);line-height:1.8;margin-bottom:6px">ホーム画面に Piece Letter を置くと、あなたもパズルを作って贈れます。</p>
+  <div class="linkBox" style="margin-top:14px;line-height:1.8;font-size:15px">ブラウザの<span class="em" style="color:var(--accent);font-weight:bold">共有ボタン（メニュー）</span>から、<span class="em" style="color:var(--accent);font-weight:bold">ホーム画面に追加</span>してください</div>
+</section>
+
 <!-- ゲーム -->
 <section id="game" class="screen game">
   <div class="bar"><button class="back" id="gameBack">← 戻る</button><h2 id="gameTitle"></h2><button class="ghost" id="hintBtn">見本</button></div>
@@ -274,11 +287,13 @@ textarea{resize:vertical;line-height:1.7}
     <p class="from" id="cardFrom"></p>
     <p class="brandmark">Piece Letter</p>
     <div class="acts">
-      <button id="soundBtn">♪ 音を鳴らす</button>
       <button id="savePhoto">写真を保存</button>
       <button id="saveCard">カードで保存</button>
     </div>
-    <button class="primary" id="cardMake" style="display:none;margin-top:16px;font-size:15px">あなたもパズルを贈る</button>
+    <div class="joinBox" id="cardJoin" style="display:none">
+      <p class="jq">あなたもパズルを贈ってみませんか？</p>
+      <button class="primary" id="cardJoinBtn">アプリをホーム画面に追加する</button>
+    </div>
     <button class="close" id="cardClose">とじる</button>
   </div>
 </div>
@@ -587,27 +602,11 @@ function showCard() {
   $('cardFrom').textContent = p.from ? p.from + ' より' : '';
   $('cardTo').style.display = p.to ? '' : 'none';
   $('cardFrom').style.display = p.from ? '' : 'none';
-  $('cardMake').style.display = p.received ? 'block' : 'none';
+  $('cardJoin').style.display = p.received ? 'block' : 'none';
   $('cardOv').classList.add('show');
 }
 $('cardClose').onclick = () => $('cardOv').classList.remove('show');
 
-// 音（押したときだけ鳴る）
-$('soundBtn').onclick = () => {
-  try {
-    const ac = new (window.AudioContext || window.webkitAudioContext)();
-    [784, 988, 1175, 1568].forEach((f, i) => {
-      const o = ac.createOscillator(), g = ac.createGain();
-      o.type = 'sine'; o.frequency.value = f;
-      const st = ac.currentTime + i * 0.18;
-      g.gain.setValueAtTime(0, st);
-      g.gain.linearRampToValueAtTime(0.16, st + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.001, st + 1.3);
-      o.connect(g).connect(ac.destination);
-      o.start(st); o.stop(st + 1.4);
-    });
-  } catch (e) {}
-};
 
 /* ===== 保存 ===== */
 const SERIF = '"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif';
@@ -821,7 +820,10 @@ async function receive(id) {
     $('recvBtn').onclick = () => receive(id);
     return;
   }
-  const p = { id: 'r-' + id, created: g.created || Date.now(), n: g.n, img: g.img, to: g.to || '', msg: g.msg || '', from: g.from || '', received: true };
+  await showGift({ id: 'r-' + id, created: g.created || Date.now(), n: g.n, img: g.img, to: g.to || '', msg: g.msg || '', from: g.from || '', received: true });
+}
+async function showGift(p) {
+  go('recv');
   const have = (await DB.all()).find(x => x.id === p.id);
   if (!have) await DB.put(p);
   $('recvTitle').textContent = p.from ? p.from + ' から\nパズルの手紙が届きました' : 'パズルの手紙が届きました';
@@ -829,18 +831,22 @@ async function receive(id) {
   $('recvSub').textContent = `${p.n * p.n} ピースのパズルです。\n` + (p.msg ? '完成させると、メッセージが読めます' : '完成させてみてください');
   $('recvSub').style.whiteSpace = 'pre-wrap';
   $('recvImg').src = p.img; $('recvImg').style.display = 'block';
-  $('recvBtn').textContent = '開ける'; $('recvBtn').style.display = 'block';
+  $('recvBtn').textContent = 'ひらく'; $('recvBtn').style.display = 'block';
   $('recvBtn').onclick = () => startGame(p, 'home');
 }
 function leaveGift() {
   try { history.replaceState(null, '', location.pathname); } catch (e) {}
   go('home');
 }
-$('cardMake').onclick = () => {
+const STANDALONE = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+$('cardJoinBtn').onclick = async () => {
   $('cardOv').classList.remove('show');
   try { history.replaceState(null, '', location.pathname); } catch (e) {}
-  resetMake(); go('make');
+  if (STANDALONE) { resetMake(); go('make'); return; } // すでにホーム画面のアプリ
+  go('join');
 };
+
+
 
 // ホーム画面から開いていない、スマホの Safari などのときだけ案内を出す
 (function () {
@@ -854,6 +860,13 @@ $('cardMake').onclick = () => {
   await DB.open();
   const m = location.hash.match(/^#g=([A-Za-z0-9_-]{10,40})$/);
   if (m) receive(m[1]);
+  else if (location.hash === '#test-recv') { // PC での動作確認用（届いたパズルの見本）
+    const c = document.createElement('canvas'); c.width = 600; c.height = 450;
+    const x = c.getContext('2d'); const gr = x.createLinearGradient(0, 0, 600, 450);
+    gr.addColorStop(0, '#e8b4a0'); gr.addColorStop(1, '#7a9cc6'); x.fillStyle = gr; x.fillRect(0, 0, 600, 450);
+    x.fillStyle = '#fff'; x.font = 'bold 64px serif'; x.textAlign = 'center'; x.fillText('Piece Letter', 300, 240);
+    showGift({ id: 'r-TESTtestTEST0001', created: Date.now(), n: 2, img: c.toDataURL('image/jpeg', 0.85), to: 'masato', msg: 'これは動作確認用の見本です', from: 'テスト', received: true });
+  }
 })();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
 </script>
