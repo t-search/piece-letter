@@ -70,7 +70,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 .linkBox{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:6px}
 .linkBox .url{font-size:13px;word-break:break-all;color:var(--ink);background:var(--bg);padding:10px;border-radius:8px;margin:10px 0}
 .linkBox .row{display:flex;gap:8px}
-.linkBox .row button{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:14px}
+.linkBox .row button{flex:1;padding:12px 6px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:13px;white-space:nowrap}
 .linkBox .row button.main{background:var(--accent);color:#fff;border-color:var(--accent)}
 .msgline{font-size:13px;color:var(--sub);margin-top:10px;text-align:center}
 .recvBox{text-align:center;margin-top:60px}
@@ -172,8 +172,8 @@ textarea{resize:vertical;line-height:1.7}
 /* 便箋：名前・メッセージは同じ大きさ、罫線の上に書く */
 .letter{margin-top:12px;padding:0 6px;border-top:1px solid #e4dbcc;font-family:var(--mincho);font-size:16px;line-height:34px;background:repeating-linear-gradient(to bottom,transparent 0 33px,#e4dbcc 33px 34px)}
 .letter p{margin:0}
-.card .msg{white-space:pre-wrap;word-break:break-all}
-.card .from{text-align:right}
+.card .msg,#cfLetter .msg{white-space:pre-wrap;word-break:break-all}
+.card .from,#cfLetter .from{text-align:right}
 .card .brandmark{text-align:center;color:var(--gold);font-size:14px;letter-spacing:.25em;margin-top:14px;font-family:var(--mincho)}
 .card .brandmark::before{content:"";display:block;width:100%;height:1px;background:var(--accent);margin:0 auto 10px}
 .card .joinBox{margin-top:6px;padding-top:0;border-top:none}
@@ -218,7 +218,7 @@ textarea{resize:vertical;line-height:1.7}
     </div>
   </div>
   <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
-  <p class="ver" style="margin-top:10px">ver 2026.12.09l</p>
+  <p class="ver" style="margin-top:10px">ver 2026.12.09m</p>
 </section>
 
 <!-- つくる -->
@@ -239,7 +239,7 @@ textarea{resize:vertical;line-height:1.7}
     <div class="seg" id="kindSeg">
       <button data-k="jigsaw" class="on">ジグソー</button>
       <button data-k="slide">スライド</button>
-      <button data-k="word">ことば</button>
+      <button data-k="word">ことばならべ</button>
     </div>
   </div>
 
@@ -291,7 +291,7 @@ textarea{resize:vertical;line-height:1.7}
       <textarea id="sMsg" rows="4" maxlength="200"></textarea>
       <p class="note">パズルが完成したときに表示されます</p>
     </div>
-    <button class="primary" id="sendBtn">贈るリンクをつくる</button>
+    <button class="primary" id="sendBtn">かくにんする</button>
     <ul class="notes">
       <li>リンクを開くだけで、アプリがなくても遊べます</li>
       <li>写真は30日たつと自動で消えます。元の写真はスマホに残ります</li>
@@ -301,11 +301,9 @@ textarea{resize:vertical;line-height:1.7}
   </div>
   <div id="sendStep2" style="display:none">
     <div class="linkBox">
-      <p id="sendDone" style="font-family:var(--mincho)"></p>
-      <label class="lbl" for="shareText" style="margin-top:12px">送る文（書き直せます）</label>
-      <textarea id="shareText" rows="3" maxlength="200"></textarea>
-      <p class="note">リンクは、この文のあとに自動で付きます</p>
-      <div class="row" style="margin-top:12px"><button class="main" id="shareBtn">送る（LINEなど）</button><button id="copyBtn">文とリンクをコピー</button></div>
+      <div class="letter" id="cfLetter" style="margin-top:0"><p id="cfTo"></p><p class="msg" id="cfMsg"></p><p class="from" id="cfFrom"></p></div>
+      <p class="note" id="sendDone" style="margin-top:10px"></p>
+      <div class="row" style="margin-top:12px"><button class="main" id="shareBtn">おくる（LINEなど）</button><button id="copyBtn">コピー</button></div>
       <p class="msgline" id="copyMsg"></p>
     </div>
     <button class="close" id="againBtn" style="margin-top:14px">別の人にも贈る</button>
@@ -516,7 +514,7 @@ $('makeBtn').onclick = async () => {
 };
 
 /* ===== あそぶ（一覧） ===== */
-function sizeTxt(p) { return p.kind === 'slide' ? `スライド ${p.n}×${p.n}` : p.kind === 'word' ? `ことば ${p.n}文字` : `${p.n * p.n} ピース`; }
+function sizeTxt(p) { return p.kind === 'slide' ? `スライド ${p.n}×${p.n}` : p.kind === 'word' ? `ことばならべ ${p.n}文字` : `${p.n * p.n} ピース`; }
 function fmt(t) { const d = new Date(t); return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`; }
 async function renderList() {
   const all = (await DB.all()).sort((a, b) => b.created - a.created);
@@ -1152,9 +1150,12 @@ $('againBtn').onclick = () => { CUR = null; $('sTo').value = ''; $('sMsg').value
 $('sendBack').onclick = () => { go('sendList'); renderSendList(); };
 function showLink() {
   const d = new Date(CUR.expires);
-  $('sendDone').textContent = (CUR.to ? CUR.to + 'へのリンクができました。' : 'リンクができました。') + `\n${d.getMonth() + 1}月${d.getDate()}日まで開けます。`;
-  $('sendDone').style.whiteSpace = 'pre-wrap';
-  $('shareText').value = (CUR.from ? CUR.from + 'さんからの' : '') + 'パズルのプレゼントです。リンクを開いて遊んでください';
+  // 確認：だれへ・メッセージ・だれから（入れたものだけ）
+  setName($('cfTo'), CUR.to, ' へ', ''); $('cfTo').style.display = CUR.to ? '' : 'none';
+  $('cfMsg').textContent = CUR.msg; $('cfMsg').style.display = CUR.msg ? '' : 'none';
+  setName($('cfFrom'), CUR.from, ' より', ''); $('cfFrom').style.display = CUR.from ? '' : 'none';
+  $('cfLetter').style.display = (CUR.to || CUR.msg || CUR.from) ? '' : 'none';
+  $('sendDone').textContent = `${d.getMonth() + 1}月${d.getDate()}日まで開けます`;
   $('sendStep1').style.display = 'none'; $('sendStep2').style.display = '';
 }
 function todayKey() { return 'pl_sent_' + today(); }
@@ -1174,7 +1175,7 @@ $('sendBtn').onclick = async () => {
       $('sendErr').textContent = j.error === 'full' ? 'ただいま混み合っています。時間をおいてもう一度お試しください' : 'リンクをつくれませんでした。もう一度お試しください';
       $('sendBtn').disabled = false; return;
     }
-    CUR = { id: j.id, expires: j.expires, from, to };
+    CUR = { id: j.id, expires: j.expires, from, to, msg };
     try { localStorage.setItem(todayKey(), String(cnt + 1)); if (from) localStorage.setItem('pl_from', from); } catch (e) {}
     $('sendErr').textContent = '';
     showLink();
@@ -1192,10 +1193,14 @@ $('shareBtn').onclick = async () => {
   }
   copyLink(all);
 };
-function shareAll() { const t = $('shareText').value.trim(); return (t ? t + '\n' : '') + giftUrl(CUR.id); }
+// 決まった文＋リンク（文は画面に出さない）
+function shareAll() { return (CUR.from ? CUR.from + 'さんからの' : '') + 'パズルのプレゼントです。リンクを開いて遊んでください\n' + giftUrl(CUR.id); }
 $('copyBtn').onclick = () => { if (CUR) copyLink(shareAll()); };
 async function copyLink(url) {
-  try { await navigator.clipboard.writeText(url); $('copyMsg').textContent = '文とリンクをコピーしました。LINE などに貼り付けて送ってください'; }
+  try { // 説明の文は出さず、ボタンの表示だけ少しのあいだ変える
+    await navigator.clipboard.writeText(url); $('copyMsg').textContent = '';
+    const b = $('copyBtn'); b.textContent = 'コピーしました'; setTimeout(() => { b.textContent = 'コピー'; }, 2000);
+  }
   catch (e) { $('copyMsg').textContent = 'コピーできませんでした。もう一度お試しください'; }
 }
 
@@ -1232,7 +1237,7 @@ async function showGift(p) {
   if (!have) await DB.put(p);
   $('recvTitle').textContent = p.from ? p.from + ' から\nパズルの手紙が届きました' : 'パズルの手紙が届きました';
   $('recvTitle').style.whiteSpace = 'pre-wrap';
-  $('recvSub').textContent = (p.kind === 'slide' ? `${p.n}×${p.n} のスライドパズルです。\n` : p.kind === 'word' ? `${p.n}文字のことば並べです。\n` : `${p.n * p.n} ピースのパズルです。\n`) + (p.msg ? '完成させると、メッセージが読めます' : '完成させてみてください');
+  $('recvSub').textContent = (p.kind === 'slide' ? `${p.n}×${p.n} のスライドパズルです。\n` : p.kind === 'word' ? `${p.n}文字のことばならべです。\n` : `${p.n * p.n} ピースのパズルです。\n`) + (p.msg ? '完成させると、メッセージが読めます' : '完成させてみてください');
   $('recvSub').style.whiteSpace = 'pre-wrap';
   $('recvImg').src = p.img; $('recvImg').style.display = 'block';
   $('recvBtn').textContent = 'ひらく'; $('recvBtn').style.display = 'block';
