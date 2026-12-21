@@ -31,6 +31,13 @@ body{background:var(--bg);color:var(--ink);font-family:var(--gothic);-webkit-tap
 button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:none}
 .screen{display:none;min-height:100%;max-width:600px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 32px}
 .screen.active{display:block}
+/* 紹介ページから来たときだけ出す「戻る」帯（Pick Pon と同じ仕組み） */
+#introBack{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:568px;margin:max(10px,env(safe-area-inset-top)) auto 0;padding:8px 6px 8px 14px;background:var(--paper);border:1px solid var(--line);border-radius:12px;font-size:14px}
+#introBack[hidden]{display:none}
+#introBack a{color:var(--accent);text-decoration:none;font-weight:bold}
+#introBack button{color:var(--sub);font-size:20px;line-height:1;padding:2px 10px}
+body.ib .screen{padding-top:12px}
+@media (max-width:600px){#introBack{margin-left:16px;margin-right:16px}}
 
 /* ホーム */
 .brand{text-align:center;margin:56px 0 44px}
@@ -226,6 +233,7 @@ textarea{resize:vertical;line-height:1.7}
 </style>
 </head>
 <body>
+<div id="introBack" hidden><a href="./intro.html" id="introBackLink">← Piece Letterページに戻る</a><button type="button" id="introBackClose" aria-label="閉じる">×</button></div>
 
 <!-- ホーム -->
 <section id="home" class="screen active">
@@ -290,7 +298,7 @@ textarea{resize:vertical;line-height:1.7}
     </div>
   </div>
   <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
-  <p class="ver" style="margin-top:10px">ver 2026.12.21</p>
+  <p class="ver" style="margin-top:10px">ver 2026.12.21b</p>
 </section>
 
 <!-- つくる -->
@@ -1547,6 +1555,32 @@ $('cardJoinBtn').onclick = async () => {
     showGift({ id: 'r-TESTtestTEST0001', created: Date.now(), n: 2, img: c.toDataURL('image/jpeg', 0.85), to: 'masato', msg: 'これは動作確認用の見本です', from: 'テスト', received: true });
   }
   else if (LOCK) go('join');
+})();
+// 紹介ページの「アプリを開く」(?from=intro) から来たときだけ「紹介ページに戻る」帯を出す（Pick Pon と同じ仕組み）。
+// 目印はすぐアドレスから消す（ホーム画面に追加しても付かない）。この画面を閉じるまでの一時的な印で、データには触らない
+(function () {
+  let show = false;
+  try {
+    if (/[?&]from=intro(&|$)/.test(location.search)) {
+      sessionStorage.setItem('plFromIntro', '1');
+      history.replaceState(history.state, '', location.pathname + location.hash);
+    }
+    show = sessionStorage.getItem('plFromIntro') === '1';
+  } catch (e) {}
+  const bar = document.getElementById('introBack');
+  // Safari・Chrome で開いているときはブラウザの「戻る」があるので出さない。ホーム画面のアプリの中（戻るボタンがない）で開いたときだけ出す
+  let sa = false;
+  try { sa = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches; } catch (e) {}
+  if (!bar || !show || !sa) return;
+  bar.hidden = false; document.body.classList.add('ib');
+  document.getElementById('introBackClose').addEventListener('click', function () {
+    bar.hidden = true; document.body.classList.remove('ib');
+    try { sessionStorage.removeItem('plFromIntro'); } catch (e) {}
+  });
+  document.getElementById('introBackLink').addEventListener('click', function (e) {
+    try { sessionStorage.removeItem('plFromIntro'); } catch (e2) {}
+    if (document.referrer && /\/intro\.html/.test(document.referrer) && history.length > 1) { e.preventDefault(); history.back(); }
+  });
 })();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
 </script>
