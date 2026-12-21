@@ -290,7 +290,7 @@ textarea{resize:vertical;line-height:1.7}
     </div>
   </div>
   <a class="brandLogo" href="https://t-search.github.io/" target="_blank" rel="noopener" aria-label="T-SEARCH のホームページを開く"><span class="blRow"><span class="blT">T</span><span class="blS">-SEARCH</span></span></a>
-  <p class="ver" style="margin-top:10px">ver 2026.12.13</p>
+  <p class="ver" style="margin-top:10px">ver 2026.12.21</p>
 </section>
 
 <!-- つくる -->
@@ -1268,7 +1268,7 @@ $('backupBtn').onclick = async () => {
   if (!all.length) { alert('保存するパズルがまだありません'); return; }
   const data = { app: 'PieceLetter', version: 1, saved: Date.now(), puzzles: all, premiumKey: PREM.key || undefined };
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
-  const name = `piece-letter-${today()}.json`;
+  const name = 'piece-letter-backup.json';   // 日付なしの決まった名前（2026-12-21）。同じ場所に保存すれば上書きで済む
   const file = new File([blob], name, { type: 'application/json' });
   const touch = window.matchMedia('(pointer:coarse)').matches;
   if (touch && navigator.canShare && navigator.canShare({ files: [file] })) {
