@@ -50,7 +50,7 @@ h1{font-family:var(--mincho);font-size:clamp(22px,6vw,36px);white-space:nowrap;m
 .sanote p{margin:0 0 8px}
 .sanote[hidden]{display:none}
 .sabtn{font:inherit;font-weight:700;padding:10px 16px;border-radius:12px;border:0;background:var(--cta);color:#1a1205;cursor:pointer}
-.sadone{margin-left:10px;color:var(--sub);font-weight:700}
+.sadone{margin-left:10px;font-size:13px;white-space:nowrap;color:var(--sub);font-weight:700}
 .tabs{display:flex;gap:8px;margin:10px 0 12px}
 .tab{flex:1;padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--sub);font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
 .tab[aria-selected=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -107,14 +107,17 @@ footer a{color:var(--sub);margin:0 8px}
 <h2 class="h2box">ホーム画面に追加</h2>
 <!-- ホーム画面のアプリの中でこのページを開いているときだけ出す案内 -->
 <div class="sanote" id="saNote" hidden>
-  <p><b>いまはホーム画面のアプリの中で、このページを開いています。</b>この画面からはホーム画面に追加できません。</p>
-  <p>下のボタンでこのページのアドレスをコピーし、iPhone は Safari、Android は Chrome のアドレス欄に貼り付けて開いてから、追加してください。</p>
-  <button type="button" class="sabtn" id="saCopy">このページのアドレスをコピー</button>
+  <p><b>この画面からは追加できません。</b></p>
+  <div class="step"><span class="stn">1</span>アプリのアドレスをコピーして開く</div>
+  <p>iPhone は Safari、Android は Chrome のアドレス欄に貼り付けて開いてください。</p>
+  <button type="button" class="sabtn" id="saCopy">アプリのアドレスをコピー</button>
   <span class="sadone" id="saDone" hidden>コピーしました</span>
 </div>
 <p class="note">Piece Letter は、ホーム画面に追加して使います。受け取った人は追加しなくても遊べます。</p>
+<div id="stepOpen">
 <div class="step"><span class="stn">1</span>下のボタンでアプリを開く</div>
 <a class="btn" href="./index.html?from=intro">アプリを開く</a>
+</div>
 <div class="step" style="margin-top:22px"><span class="stn">2</span>開いた画面でホーム画面に追加</div>
 <div class="tabs" role="tablist">
   <button class="tab" role="tab" aria-selected="true" data-p="p-ios">iPhone</button>
@@ -146,7 +149,7 @@ footer a{color:var(--sub);margin:0 8px}
 <p class="note" style="margin-top:16px">買い切り500円で、3つの機能が使えます。受け取った人は、いつでも無料で遊べます。アプリの「つかいかた」→「プレミアム」から購入できます。</p>
 <footer>
   <a href="tokushoho.html">特定商取引法に基づく表記</a><a href="terms.html">利用規約・プライバシー</a>
-  <p>© T-search<span class="ver">ver 2026.12.21</span></p>
+  <p>© T-search<span class="ver">ver 2026.12.25</span></p>
 </footer>
 </main>
 <script>
@@ -165,7 +168,8 @@ footer a{color:var(--sub);margin:0 8px}
   try{ sa = (window.navigator.standalone===true) || window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches; }catch(e){}
   var box=document.getElementById('saNote'); if(!box||!sa) return;
   box.hidden=false;
-  var url=location.origin+location.pathname;
+  document.getElementById('stepOpen').hidden=true; /* ここから開いても追加できないので隠す */
+  var url=new URL('./',location.href).href; /* 紹介ページではなくアプリのアドレス */
   document.getElementById('saCopy').addEventListener('click',function(){
     var done=function(){ document.getElementById('saDone').hidden=false; };
     if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done,function(){ window.prompt('このアドレスをコピーしてください',url); }); }
